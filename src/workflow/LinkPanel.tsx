@@ -9,7 +9,7 @@ interface LinkPanelProps {
 }
 
 const inputCls =
-  'w-full px-3 py-2 text-sm bg-white border-2 border-black rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-300';
+  'rt-input';
 
 /**
  * Panel keluaran Langkah 2. Guru menempelkan tautan (dan/atau kode embed) slide materi yang sudah
@@ -60,37 +60,35 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave }) => {
   return (
     <section
       aria-labelledby="link-panel-title"
-      className="bg-white border-[3px] border-black rounded-2xl shadow-[5px_5px_0px_#000] overflow-hidden no-print"
+      className="rt-card overflow-hidden no-print"
     >
-      <div className="bg-emerald-300 border-b-[3px] border-black px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-[#080B14] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-white border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
-            <Link2 className="w-5 h-5 text-emerald-800" />
+          <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
+            <Link2 className="w-5 h-5 text-[#38BDF8]" />
           </div>
           <div>
-            <h3 id="link-panel-title" className="font-display font-black text-base text-black leading-tight">
+            <h3 id="link-panel-title" className="font-semibold text-base text-white leading-tight">
               Hubungkan hasil materi ke RPP — Unit {unit.nomor}
             </h3>
-            <p className="text-[11px] font-semibold text-neutral-800">
+            <p className="text-[11px] text-neutral-400">
               Tautan ini akan muncul otomatis di Lampiran RPP unit ini.
             </p>
           </div>
         </div>
         <span
-          className={`px-2.5 py-1 border-2 border-black rounded-lg text-[11px] font-black ${
-            linked ? 'bg-white text-emerald-800' : 'bg-amber-100 text-neutral-800'
-          }`}
+          className={`rt-pill ${linked ? '!bg-[#e6f4fb] !border-[#38BDF8] !text-[#0369A1]' : ''}`}
         >
-          {linked ? '✓ Terhubung ke RPP' : 'Belum terhubung'}
+          {linked ? 'Terhubung ke RPP' : 'Belum terhubung'}
         </span>
       </div>
 
       <div className="p-4 sm:p-5 space-y-4">
         <ol className="text-xs text-neutral-700 font-medium space-y-1 list-decimal pl-5">
-          <li>Salin prompt induk di atas, tempel ke AI pilihan Anda, lalu minta hasilnya berupa satu file HTML.</li>
+          <li>Salin prompt induk di atas, tempel ke AI pilihan Anda, lalu minta hasilnya berupa satu blok HTML siap tempel.</li>
           <li>
-            Terbitkan hasil HTML tersebut (mis. lewat Blogger, GitHub Pages, atau Cloudflare Pages) sampai
-            mendapat tautan.
+            Terbitkan hasilnya sampai mendapat tautan (untuk Blogger, ikuti panduan di bagian atas halaman; GitHub
+            Pages atau Cloudflare Pages juga bisa).
           </li>
           <li>Tempel tautannya di bawah ini, lalu simpan.</li>
         </ol>
@@ -191,7 +189,7 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave }) => {
             href={saved.tautanMateri}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 underline break-all"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0369A1] hover:text-[#0284C7] underline break-all"
           >
             <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             Buka materi yang tersimpan
@@ -203,7 +201,7 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave }) => {
             type="button"
             onClick={handleSave}
             disabled={hasError || !dirty}
-            className="neo-btn px-4 py-2 bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 disabled:cursor-not-allowed text-black rounded-lg text-xs font-black flex items-center gap-1.5"
+            className="rt-btn rt-btn-primary"
           >
             <Link2 className="w-4 h-4" />
             Simpan &amp; hubungkan ke RPP
@@ -213,10 +211,10 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave }) => {
             <button
               type="button"
               onClick={handleClear}
-              className="neo-btn px-3 py-2 bg-white hover:bg-red-50 text-black rounded-lg text-xs font-bold flex items-center gap-1.5"
+              className="rt-btn rt-btn-danger"
             >
-              <X className="w-4 h-4 text-red-700" />
-              Lepas tautan
+              <X className="w-4 h-4" />
+              Lepas tautan materi
             </button>
           )}
 

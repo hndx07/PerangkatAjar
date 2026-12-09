@@ -33,13 +33,13 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
         no: 1,
         namaLangkah: 'Pertanyaan Pemantik',
         alurMendalam: 'memahami',
-        deskripsi: 'Masalah atau tantangan kontekstual yang membangkitkan rasa ingin tahu dan nalar kritis peserta didik.',
+        deskripsi: 'Masalah atau tantangan kontekstual yang membangkitkan rasa ingin tahu dan nalar kritis murid.',
       },
       {
         no: 2,
         namaLangkah: 'Eksplorasi Konsep dan Konteks',
         alurMendalam: 'memahami',
-        deskripsi: 'Peserta didik menggali materi fundamental, standar SOP, dan kebutuhan mitra industri/lingkungan.',
+        deskripsi: 'Murid menggali materi fundamental, standar SOP, dan kebutuhan mitra industri/lingkungan.',
       },
       {
         no: 3,
@@ -67,7 +67,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
       },
     ],
     catatanPenerapan: {
-      pedagogis: 'Gunakan pertanyaan terbuka, fasilitasi diskusi nalar kritis, dan dorong kolaborasi aktif antar peserta didik.',
+      pedagogis: 'Gunakan pertanyaan terbuka, fasilitasi diskusi nalar kritis, dan dorong kolaborasi aktif antar murid.',
       kemitraan: 'Libatkan orang tua, komunitas, atau dunia usaha/DUDI rekanan SMK Muhammadiyah Bawang sebagai penguji dan narasumber.',
       lingkunganDanDigital: 'Manfaatkan ruang belajar fleksibel (bengkel/lab standar 5S) dan teknologi digital sebagai alat eksplorasi serta publikasi.',
       asesmen: 'Nilai proses (formatif unjuk kerja), produk proyek, dan refleksi mandiri terkait dimensi Profil Lulusan (penalaran kritis, kolaborasi, kreativitas, dan komunikasi).',
@@ -127,7 +127,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
         no: 2,
         namaLangkah: 'Organisasi Belajar',
         alurMendalam: 'memahami',
-        deskripsi: 'Peserta didik mengidentifikasi apa yang diketahui, apa yang perlu dipelajari, serta membagi peran penyelidikan.',
+        deskripsi: 'Murid mengidentifikasi apa yang diketahui, apa yang perlu dipelajari, serta membagi peran penyelidikan.',
       },
       {
         no: 3,
@@ -149,7 +149,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
       },
     ],
     catatanPenerapan: {
-      pedagogis: 'Ajukan pertanyaan pelacak mengapa dan bagaimana untuk memicu daya analisis ilmiah peserta didik.',
+      pedagogis: 'Ajukan pertanyaan pelacak mengapa dan bagaimana untuk memicu daya analisis ilmiah murid.',
       kemitraan: 'Gunakan data kasus riil dari bengkel rekanan atau unit produksi SMK Muhammadiyah Bawang.',
       lingkunganDanDigital: 'Eksplorasi manual book digital, video tutorial industri, dan simulator troubleshooting.',
       asesmen: 'Observasi penalaran kritis saat diskusi kelompok dan rubrik presentasi solusi.',

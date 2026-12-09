@@ -63,7 +63,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Praktikum Akuntansi Perusahaan Jasa dan Dagang',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca saldo dan neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas sesuai SAK EMKM / ETAP.',
+          'Pada akhir fase F, murid mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca saldo dan neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas sesuai SAK EMKM / ETAP.',
         materi: 'Analisis Bukti Transaksi, Jurnal Khusus & Umum, Buku Besar Pembantu, Neraca Lajur 10 Kolom, Laporan Keuangan SAK EMKM',
         jp: 24,
         fase: 'F',
@@ -74,7 +74,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Komputer Akuntansi (Aplikasi Spreadsheet & Software Akuntansi)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet terstandar untuk membuat data baru perusahaan, menyusun daftar akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital secara akurat.',
+          'Pada akhir fase F, murid mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet terstandar untuk membuat data baru perusahaan, menyusun daftar akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital secara akurat.',
         materi: 'Setup Data Awal Perusahaan, Bagan Akun (COA), Entri Transaksi Pembelian & Penjualan, Rekonsiliasi Bank, Pencetakan Laporan Keuangan Digital',
         jp: 18,
         fase: 'F',
@@ -85,7 +85,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Akuntansi Lembaga / Instansi Pemerintah dan Perpajakan',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu memahami struktur akuntansi keuangan lembaga pemerintah dan instansi nirlaba, pencatatan transaksi anggaran pendapatan dan belanja daerah (APBD), serta menghitung dan menyusun formulir surat pemberitahuan (SPT) pajak PPh Pasal 21 dan PPN.',
+          'Pada akhir fase F, murid mampu memahami struktur akuntansi keuangan lembaga pemerintah dan instansi nirlaba, pencatatan transaksi anggaran pendapatan dan belanja daerah (APBD), serta menghitung dan menyusun formulir surat pemberitahuan (SPT) pajak PPh Pasal 21 dan PPN.',
         materi: 'Struktur Anggaran Pendapatan & Belanja Daerah, Jurnal Akuntansi Lembaga, Perhitungan PPh Pasal 21 & PPN, Pengisian Formulir SPT Pajak',
         jp: 12,
         fase: 'F',
@@ -98,9 +98,9 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Praktikum Akuntansi Perusahaan Jasa dan Dagang',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca saldo dan neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas sesuai SAK EMKM / ETAP.',
+          'Pada akhir fase F, murid mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca saldo dan neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas sesuai SAK EMKM / ETAP.',
         tujuanPembelajaran:
-          '1. Peserta didik mampu menganalisis keabsahan bukti transaksi keuangan perusahaan dagang secara teliti dan kritis.\n2. Peserta didik mampu mencatat bukti transaksi ke dalam jurnal khusus (pembelian, penjualan, penerimaan kas, pengeluaran kas) sesuai SAK EMKM.',
+          '1. Murid mampu menganalisis keabsahan bukti transaksi keuangan perusahaan dagang secara teliti dan kritis.\n2. Murid mampu mencatat bukti transaksi ke dalam jurnal khusus (pembelian, penjualan, penerimaan kas, pengeluaran kas) sesuai SAK EMKM.',
         alurPembelajaran:
           'Tahap 1: Pengamatan bukti transaksi riil, Tahap 2: Analisis posisi debet-kredit, Tahap 3: Entri jurnal khusus kelompok, Tahap 4: Verifikasi silang saldo.',
         materi: 'Analisis Bukti Transaksi dan Pencatatan Jurnal Khusus Perusahaan Dagang',
@@ -140,9 +140,9 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Komputer Akuntansi (Aplikasi Spreadsheet & Software Akuntansi)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet terstandar untuk membuat data baru perusahaan, menyusun daftar akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital secara akurat.',
+          'Pada akhir fase F, murid mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet terstandar untuk membuat data baru perusahaan, menyusun daftar akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital secara akurat.',
         tujuanPembelajaran:
-          '1. Peserta didik mampu membuat file data baru perusahaan dan menyusun daftar akun (Chart of Accounts) pada aplikasi akuntansi.\n2. Peserta didik mampu mengentri saldo awal neraca dan daftar pelanggan/pemasok secara presisi.',
+          '1. Murid mampu membuat file data baru perusahaan dan menyusun daftar akun (Chart of Accounts) pada aplikasi akuntansi.\n2. Murid mampu mengentri saldo awal neraca dan daftar pelanggan/pemasok secara presisi.',
         alurPembelajaran:
           'Tahap 1: Eksplorasi menu software, Tahap 2: Input profil perusahaan & COA, Tahap 3: Entri saldo buku pembantu, Tahap 4: Pengecekan keseimbangan neraca (Historical Balancing = 0).',
         materi: 'Setup Data Awal Perusahaan dan Bagan Akun (COA) Digital',
@@ -182,9 +182,9 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Akuntansi Lembaga / Instansi Pemerintah dan Perpajakan',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu memahami struktur akuntansi keuangan lembaga pemerintah dan instansi nirlaba, pencatatan transaksi anggaran pendapatan dan belanja daerah (APBD), serta menghitung dan menyusun formulir surat pemberitahuan (SPT) pajak PPh Pasal 21 dan PPN.',
+          'Pada akhir fase F, murid mampu memahami struktur akuntansi keuangan lembaga pemerintah dan instansi nirlaba, pencatatan transaksi anggaran pendapatan dan belanja daerah (APBD), serta menghitung dan menyusun formulir surat pemberitahuan (SPT) pajak PPh Pasal 21 dan PPN.',
         tujuanPembelajaran:
-          '1. Peserta didik mampu menguraikan struktur APBD dan akun belanja modal pemerintah daerah.\n2. Peserta didik mampu menghitung pajak PPh Pasal 21 dan mengisi formulir SPT masa pajak secara cermat.',
+          '1. Murid mampu menguraikan struktur APBD dan akun belanja modal pemerintah daerah.\n2. Murid mampu menghitung pajak PPh Pasal 21 dan mengisi formulir SPT masa pajak secara cermat.',
         alurPembelajaran:
           'Tahap 1: Telaah dokumen APBD, Tahap 2: Simulasi perhitungan PTKP dan tarif PPh Pasal 21, Tahap 3: Pengisian SPT elektronik, Tahap 4: Diskusi kepatuhan pajak.',
         materi: 'Struktur Anggaran APBD dan Perhitungan Pajak PPh Pasal 21',
@@ -237,7 +237,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Sistem Bahan Bakar Injeksi (Electronic Fuel Injection / PGM-FI)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mendiagnosis dan memperbaiki gangguan sistem bahan bakar injeksi bensin (PGM-FI), membaca kode kedipan kerusakan (MIL) dan scanner diagnostik motor, melakukan pembersihan injektor, memeriksa tekanan fuel pump, serta menyetel putaran stasioner sesuai buku manual servis resmi pabrikan.',
+          'Pada akhir fase F, murid mampu mendiagnosis dan memperbaiki gangguan sistem bahan bakar injeksi bensin (PGM-FI), membaca kode kedipan kerusakan (MIL) dan scanner diagnostik motor, melakukan pembersihan injektor, memeriksa tekanan fuel pump, serta menyetel putaran stasioner sesuai buku manual servis resmi pabrikan.',
         materi: 'Sensor & Aktuator PGM-FI, Diagnostik Scanner Motor & Reset ECU/ECM, Pengukuran Tekanan Fuel Pump, Troubleshooting Kerusakan Sistem Injeksi',
         jp: 24,
         fase: 'F',
@@ -248,7 +248,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Mekanisme Engine & Transmisi Otomatis (CVT Sepeda Motor)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu melakukan overhaul kepala silinder dan mekanisme katup, memeriksa keausan piston dan silinder, serta melakukan servis berkala sistem Continuously Variable Transmission (CVT) meliputi pemeriksaan v-belt, roller pemberat, dan kopling sentrifugal.',
+          'Pada akhir fase F, murid mampu melakukan overhaul kepala silinder dan mekanisme katup, memeriksa keausan piston dan silinder, serta melakukan servis berkala sistem Continuously Variable Transmission (CVT) meliputi pemeriksaan v-belt, roller pemberat, dan kopling sentrifugal.',
         materi: 'Penyetelan Celah Katup Engine, Overhaul Silinder & Piston, Pemeriksaan Komponen CVT (V-Belt & Roller), Penggantian Pelumas Gardan & Mesin',
         jp: 18,
         fase: 'F',
@@ -259,7 +259,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Sistem Kelistrikan Bodi, Pengapian, dan Pengisian Sepeda Motor',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mendiagnosis dan memperbaiki sistem starter elektrik, sistem pengisian kiprok/regulator rectifier, baterai/aki, sistem pengapian CDI/TCI, serta merangkai sistem penerangan dan sinyal tanda belok sesuai wiring diagram resmi pabrikan.',
+          'Pada akhir fase F, murid mampu mendiagnosis dan memperbaiki sistem starter elektrik, sistem pengisian kiprok/regulator rectifier, baterai/aki, sistem pengapian CDI/TCI, serta merangkai sistem penerangan dan sinyal tanda belok sesuai wiring diagram resmi pabrikan.',
         materi: 'Pemeriksaan Baterai & Tegangan Pengisian, Sirkuit Starter Elektrik, Penelusuran Wiring Diagram Lampu & Klakson, K3 Bengkel Sepeda Motor 5S/5R',
         jp: 12,
         fase: 'F',
@@ -283,7 +283,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Sistem EFI dan Manajemen Mesin',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mendiagnosis dan memperbaiki gangguan pada sistem Electronic Fuel Injection (EFI), membaca data scanner diagnostik OBD-II, dan menyetel parameter kerja sensor-aktuator sesuai SOP industri otomotif.',
+          'Pada akhir fase F, murid mampu mendiagnosis dan memperbaiki gangguan pada sistem Electronic Fuel Injection (EFI), membaca data scanner diagnostik OBD-II, dan menyetel parameter kerja sensor-aktuator sesuai SOP industri otomotif.',
         materi: 'Sensor & Aktuator EFI, Diagnostik OBD-II Scanner, Analisis Data Stream, Troubleshooting DTC',
         jp: 24,
         fase: 'F',
@@ -294,7 +294,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Sistem Pengapian Elektronik (ESA/DIS)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu melakukan overhaul, pengujian tahanan koil pengapian, pemeriksaan busi dan dwell angle, serta penanganan gangguan sistem Direct Ignition System (DIS).',
+          'Pada akhir fase F, murid mampu melakukan overhaul, pengujian tahanan koil pengapian, pemeriksaan busi dan dwell angle, serta penanganan gangguan sistem Direct Ignition System (DIS).',
         materi: 'Coil on Plug (COP), Waktu Pengapian Elektronik, Pemeriksaan Busi, Sirkuit Igniter',
         jp: 18,
         fase: 'F',
@@ -305,7 +305,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Perawatan Berkala 10.000 KM & K3 Bengkel Otomotif',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu melakukan prosedur periodic maintenance kendaraan ringan interval 10.000 km sesuai petunjuk manual servis bengkel resmi dan menerapkan standar keselamatan K3LH 5S/5R.',
+          'Pada akhir fase F, murid mampu melakukan prosedur periodic maintenance kendaraan ringan interval 10.000 km sesuai petunjuk manual servis bengkel resmi dan menerapkan standar keselamatan K3LH 5S/5R.',
         materi: 'Tune-up Mesin EFI, Pemeriksaan Emisi Gas Buang, Penggantian Fluida & Filter, K3LH Bengkel Resmi',
         jp: 14,
         fase: 'F',
@@ -329,7 +329,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Perencanaan dan Pengalamatan Jaringan (Routing & Subnetting)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu merancang topologi jaringan lokal dan luas (LAN/WAN), menghitung subnetting VLSM/CIDR, serta mengonfigurasi routing statis dan dinamis (OSPF/BGP) pada router manageable.',
+          'Pada akhir fase F, murid mampu merancang topologi jaringan lokal dan luas (LAN/WAN), menghitung subnetting VLSM/CIDR, serta mengonfigurasi routing statis dan dinamis (OSPF/BGP) pada router manageable.',
         materi: 'Subnetting VLSM IPv4, Konfigurasi Static Routing, Protokol Dynamic Routing OSPF, Packet Tracer Lab',
         jp: 24,
         fase: 'F',
@@ -340,7 +340,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Manajemen Bandwidth dan Keamanan Jaringan',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu mengonfigurasi Virtual LAN (VLAN), access control list (ACL), firewall filter rules, serta melakukan manajemen bandwidth menggunakan Simple Queue dan Queue Tree.',
+          'Pada akhir fase F, murid mampu mengonfigurasi Virtual LAN (VLAN), access control list (ACL), firewall filter rules, serta melakukan manajemen bandwidth menggunakan Simple Queue dan Queue Tree.',
         materi: 'VLAN Trunking, Firewall NAT & Filter Rules, Manajemen Bandwidth Mikrotik, Wi-Fi Hotspot Radius',
         jp: 18,
         fase: 'F',
@@ -351,7 +351,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Monitoring dan Troubleshooting Jaringan Terpadu',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu memonitor lalu lintas jaringan menggunakan SNMP/The Dude, menganalisis kegagalan koneksi kabel dan nirkabel, serta menyusun dokumentasi topologi jaringan industri.',
+          'Pada akhir fase F, murid mampu memonitor lalu lintas jaringan menggunakan SNMP/The Dude, menganalisis kegagalan koneksi kabel dan nirkabel, serta menyusun dokumentasi topologi jaringan industri.',
         materi: 'Network Monitoring System (NMS), WireShark Packet Analysis, Kabel UTP Cat6 & Fiber Optic Patching',
         jp: 12,
         fase: 'F',
@@ -375,7 +375,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Proses Bisnis dan Budaya Kerja Industri',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu memahami alur proses bisnis secara menyeluruh pada industri kejuruan, profesi dan peluang wirausaha (technopreneur), serta menerapkan budaya kerja 5S/5R.',
+          'Pada akhir fase E, murid mampu memahami alur proses bisnis secara menyeluruh pada industri kejuruan, profesi dan peluang wirausaha (technopreneur), serta menerapkan budaya kerja 5S/5R.',
         materi: 'Alur Bisnis Industri, Budaya 5S/5R, Etika Kerja Profesional, Profil Technopreneur Sukses',
         jp: 18,
         fase: 'E',
@@ -386,7 +386,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Keselamatan, Kesehatan Kerja dan Lingkungan Hidup (K3LH)',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menerapkan K3LH dan budaya kerja industri, mengenali potensi bahaya di lingkungan kerja laboratorium/bengkel, dan melakukan tindakan tanggap darurat kecelakaan kerja.',
+          'Pada akhir fase E, murid mampu menerapkan K3LH dan budaya kerja industri, mengenali potensi bahaya di lingkungan kerja laboratorium/bengkel, dan melakukan tindakan tanggap darurat kecelakaan kerja.',
         materi: 'SOP APD (Alat Pelindung Diri), Penanganan Bahan Berbahaya, Prosedur Pemadaman APAR, Pertolongan Pertama (P3K)',
         jp: 18,
         fase: 'E',
@@ -445,7 +445,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Menyimak dan Berbicara (Listening & Speaking)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu menggunakan bahasa Inggris untuk berkomunikasi dalam situasi kerja dan sosial, menangani pertanyaan pelanggan (handling inquiries & complaints), berpartisipasi dalam diskusi kelompok kerja, serta melakukan presentasi proyek kejuruan dengan percaya diri dan pelafalan yang tepat.',
+          'Pada akhir fase F, murid mampu menggunakan bahasa Inggris untuk berkomunikasi dalam situasi kerja dan sosial, menangani pertanyaan pelanggan (handling inquiries & complaints), berpartisipasi dalam diskusi kelompok kerja, serta melakukan presentasi proyek kejuruan dengan percaya diri dan pelafalan yang tepat.',
         materi: 'Workplace Conversations, Asking & Giving Opinions, Handling Inquiries and Complaints, Professional Job Interview Simulation',
         jp: 16,
         fase: 'F',
@@ -456,7 +456,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Membaca dan Memirsa (Reading & Viewing)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu memahami, menganalisis, dan mengevaluasi teks informatif, manual instruksi teknis (Technical Operating Manuals / SOP), email bisnis, serta artikel industri berbahasa Inggris untuk menemukan gagasan pokok dan instruksi detail secara tepat.',
+          'Pada akhir fase F, murid mampu memahami, menganalisis, dan mengevaluasi teks informatif, manual instruksi teknis (Technical Operating Manuals / SOP), email bisnis, serta artikel industri berbahasa Inggris untuk menemukan gagasan pokok dan instruksi detail secara tepat.',
         materi: 'Reading Technical Specifications & User Manuals, Understanding Business Emails & Memorandums, Procedural Text in Vocational Context',
         jp: 14,
         fase: 'F',
@@ -467,7 +467,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 3,
         elemen: 'Menulis dan Mempresentasikan (Writing & Presenting)',
         capaianPembelajaran:
-          'Pada akhir fase F, peserta didik mampu memproduksi teks tertulis resmi seperti surat lamaran kerja (Application Letter), resume / Curriculum Vitae (CV), laporan hasil pekerjaan (Work Progress Report), serta mempresentasikannya dengan bantuan media digital secara komunikatif.',
+          'Pada akhir fase F, murid mampu memproduksi teks tertulis resmi seperti surat lamaran kerja (Application Letter), resume / Curriculum Vitae (CV), laporan hasil pekerjaan (Work Progress Report), serta mempresentasikannya dengan bantuan media digital secara komunikatif.',
         materi: 'Drafting Professional CV & Cover Letter, Work Report Summaries, Project Presentation Pitch Deck, Business Vocabulary',
         jp: 12,
         fase: 'F',
@@ -491,7 +491,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Menyimak dan Membaca Teks Laporan Hasil Observasi (LHO)',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu mengevaluasi informasi berupa gagasan, pikiran, perasaan, pandangan, arahan atau pesan yang akurat dari menyimak teks laporan hasil observasi dan teks eksposisi di bidang kejuruan/lingkungan hidup.',
+          'Pada akhir fase E, murid mampu mengevaluasi informasi berupa gagasan, pikiran, perasaan, pandangan, arahan atau pesan yang akurat dari menyimak teks laporan hasil observasi dan teks eksposisi di bidang kejuruan/lingkungan hidup.',
         materi: 'Struktur Teks LHO, Ciri Kebahasaan Objektif, Fakta vs Opini, Ringkasan Laporan Observasi',
         jp: 16,
         fase: 'E',
@@ -502,7 +502,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Menulis dan Mempresentasikan Teks Negosiasi Bisnis',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menyusun teks negosiasi dalam bentuk dialog dan surat penawaran barang/jasa sesuai struktur dan kaidah kebahasaan, serta mempraktikkannya dalam simulasi kesepakatan bisnis yang santun dan persuasif.',
+          'Pada akhir fase E, murid mampu menyusun teks negosiasi dalam bentuk dialog dan surat penawaran barang/jasa sesuai struktur dan kaidah kebahasaan, serta mempraktikkannya dalam simulasi kesepakatan bisnis yang santun dan persuasif.',
         materi: 'Struktur Negosiasi, Surat Penawaran Kerja Sama, Bahasa Persuasif, Simulasi Kesepakatan Usaha',
         jp: 14,
         fase: 'E',
@@ -526,7 +526,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Bilangan Eksponen dan Logaritma',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menggeneralisasi sifat-sifat bilangan berpangkat (eksponen) dan logaritma, serta menerapkannya untuk menyelesaikan masalah kontekstual pemodelan pertumbuhan, peluruhan, dan skala teknis.',
+          'Pada akhir fase E, murid mampu menggeneralisasi sifat-sifat bilangan berpangkat (eksponen) dan logaritma, serta menerapkannya untuk menyelesaikan masalah kontekstual pemodelan pertumbuhan, peluruhan, dan skala teknis.',
         materi: 'Sifat Operasi Eksponen, Fungsi Pertumbuhan & Peluruhan, Logaritma, Penerapan Perhitungan Teknis',
         jp: 16,
         fase: 'E',
@@ -537,7 +537,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Barisan dan Deret Aritmetika serta Geometri',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menentukan pola barisan dan deret aritmetika serta geometri, dan menggunakannya dalam menyelesaikan masalah kontekstual perencanaan keuangan, bunga tunggal/majemuk, dan kapasitas produksi.',
+          'Pada akhir fase E, murid mampu menentukan pola barisan dan deret aritmetika serta geometri, dan menggunakannya dalam menyelesaikan masalah kontekstual perencanaan keuangan, bunga tunggal/majemuk, dan kapasitas produksi.',
         materi: 'Pola Barisan Aritmetika & Geometri, Deret Bilangan, Masalah Keuangan & Produksi, Simulasi Angsuran',
         jp: 16,
         fase: 'E',
@@ -561,7 +561,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 1,
         elemen: 'Pancasila dalam Kehidupan Berbangsa dan Bernegara',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menganalisis cara pandang para pendiri bangsa tentang rumusan dasar negara, kedudukan Pancasila sebagai ideologi terbuka, dan menerapkan nilai-nilai Pancasila dalam kehidupan bermasyarakat dan dunia kerja.',
+          'Pada akhir fase E, murid mampu menganalisis cara pandang para pendiri bangsa tentang rumusan dasar negara, kedudukan Pancasila sebagai ideologi terbuka, dan menerapkan nilai-nilai Pancasila dalam kehidupan bermasyarakat dan dunia kerja.',
         materi: 'Sejarah Perumusan Pancasila, Dimensi Ideologi Pancasila, Implementasi Gotong Royong di Lingkungan Kerja',
         jp: 12,
         fase: 'E',
@@ -572,7 +572,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         no: 2,
         elemen: 'Undang-Undang Dasar NRI 1945 dan Hak Asasi Manusia',
         capaianPembelajaran:
-          'Pada akhir fase E, peserta didik mampu menganalisis hak dan kewajiban warga negara yang diatur dalam UUD NRI Tahun 1945, perlindungan ketenagakerjaan, serta mempraktikkan perilaku taat hukum dalam kehidupan sehari-hari.',
+          'Pada akhir fase E, murid mampu menganalisis hak dan kewajiban warga negara yang diatur dalam UUD NRI Tahun 1945, perlindungan ketenagakerjaan, serta mempraktikkan perilaku taat hukum dalam kehidupan sehari-hari.',
         materi: 'Konstitusi UUD NRI 1945, Hak & Kewajiban Tenaga Kerja, Budaya Taat Aturan Hukum & Disiplin Sosial',
         jp: 12,
         fase: 'E',

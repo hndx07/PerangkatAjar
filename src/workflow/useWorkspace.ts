@@ -21,6 +21,7 @@ import {
   SchoolIdentity,
   ModulAjarData,
   GeneratedPerangkatAjar,
+  LampiranMedia,
 } from '../rpp/types';
 import {
   generatePerangkatAjar,
@@ -530,11 +531,11 @@ export function useWorkspace() {
 
   const linkedCount = useMemo(() => units.filter((u) => isMateriLinked(u.modul)).length, [units]);
 
-  // Atur dokumen yang tampil sesuai langkah: Langkah 1 = ATP saja, Langkah 3 = RPP per unit
+  // Atur dokumen yang tampil sesuai langkah: Langkah 1 = ATP saja, Langkah 4 = RPP per unit (bisa diganti di halaman cetak)
   useEffect(() => {
     if (step === 'atp') {
       setDocumentMode('atp_only');
-    } else if (step === 'rpp') {
+    } else if (step === 'cetak') {
       setDocumentMode((prev) => (prev === 'atp_only' ? 'modul_selected' : prev));
     }
   }, [step]);
@@ -628,6 +629,26 @@ export function useWorkspace() {
     );
   };
 
+  /** Simpan gambar / thumbnail video unggahan manual ke Lampiran RPP unit tertentu. */
+  const saveLampiranMedia = (index: number, media: LampiranMedia[]) => {
+    const target = currentModulAjarList[index];
+    if (!target) return;
+    const nextList = [...currentModulAjarList];
+    nextList[index] = {
+      ...target,
+      rppFormat: {
+        ...target.rppFormat,
+        lampiran: { ...target.rppFormat.lampiran, media },
+      },
+    };
+    setCustomPerangkat({
+      identity,
+      atpList: currentAtpList,
+      modulAjarList: nextList,
+      createdAt: new Date().toISOString(),
+    });
+  };
+
   return {
     // alur
     step,
@@ -644,6 +665,7 @@ export function useWorkspace() {
     applyMateriPreset,
     resetMateriUnit,
     saveMateriLinks,
+    saveLampiranMedia,
 
     // data utama
     identity,

@@ -119,7 +119,7 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
       onChange('alurList', [
         { id: 'pbl-1', label: 'Orientasi Masalah & Pertanyaan Pemantik', enabled: true },
         { id: 'pbl-2', label: 'Eksplorasi Konsep Kunci & Analisis Kasus', enabled: true },
-        { id: 'pbl-3', label: 'Desain Perencanaan Proyek Siswa', enabled: true },
+        { id: 'pbl-3', label: 'Desain Perencanaan Proyek Murid', enabled: true },
         { id: 'pbl-4', label: 'Pengerjaan Proyek Mandiri / Kelompok', enabled: true },
         { id: 'pbl-5', label: 'Presentasi Hasil & Uji Kelayakan Produk', enabled: true },
         { id: 'pbl-6', label: 'Refleksi, Asesmen & Umpan Balik', enabled: true, customNote: '' },
@@ -156,7 +156,7 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
               3
             </span>
             <h3 className="font-heading font-bold text-sm tracking-tight text-stone-900 uppercase">
-              Bagian 3: Kondisi Kelas & Konteks Siswa
+              Bagian 3: Kondisi Kelas & Konteks Murid
             </h3>
           </div>
           <Users className="w-4 h-4 text-sky-900" />
@@ -172,8 +172,8 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
               </label>
               <div className="flex flex-wrap gap-2">
                 {[
-                  'HP Siswa',
-                  'Laptop Siswa',
+                  'HP Murid',
+                  'Laptop Murid',
                   'Proyektor Kelas',
                   'Lab Komputer',
                   'Chromebook',
@@ -211,7 +211,7 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
                 <Wifi className="w-3.5 h-3.5" />
                 Kondisi Internet Kelas
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {(['stabil', 'terbatas', 'offline'] as InternetCondition[]).map((cond) => {
                   const isSelected = data.internet === cond;
                   const labelMap: Record<InternetCondition, { title: string; desc: string }> = {
@@ -242,7 +242,7 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
             <div>
               <label className="block text-xs font-bold uppercase text-stone-800 mb-1">
-                Karakter Siswa & Kendala Belajar
+                Karakter Murid & Kendala Belajar
               </label>
               <textarea
                 rows={2}
@@ -255,7 +255,7 @@ export const SectionKelasAlur: React.FC<SectionKelasAlurProps> = ({
 
             <div>
               <label className="block text-xs font-bold uppercase text-stone-800 mb-1">
-                Konteks yang Dekat dengan Siswa
+                Konteks yang Dekat dengan Murid
               </label>
               <textarea
                 rows={2}

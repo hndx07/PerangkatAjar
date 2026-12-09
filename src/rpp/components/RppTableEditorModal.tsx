@@ -123,7 +123,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
 
     updated.rppFormat.pengalamanBelajar.kegiatanInti.memahamiBermaknaMenggembirakan.rangkumanTemuan =
       preset.langkah.map(
-        (l) => `${l.namaLangkah} (${l.alurMendalam}): Peserta didik menguasai konsep dan aplikasi terpadu sesuai standar kerja.`
+        (l) => `${l.namaLangkah} (${l.alurMendalam}): Murid menguasai konsep dan aplikasi terpadu sesuai standar kerja.`
       );
 
     // Merefleksi section
@@ -318,7 +318,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-xs no-print overflow-hidden">
-      <div className="bg-[#FFFDF7] neo-box-lg max-w-6xl w-full h-[94vh] flex flex-col relative animate-in fade-in zoom-in-95 duration-150 border-[3px] border-black shadow-[8px_8px_0px_#000]">
+      <div className="bg-[#FFFDF7] neo-box-lg max-w-6xl w-full h-[94dvh] flex flex-col relative animate-in fade-in zoom-in-95 duration-150 border-[3px] border-black shadow-[8px_8px_0px_#000]">
         
         {/* Top Header */}
         <div className="p-4 border-b-2 border-black bg-amber-200/70 flex items-center justify-between shrink-0">
@@ -666,7 +666,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
                       rows={6}
                       value={langkahAwalAktif.join('\n')}
                       onChange={(e) => setLangkahAwal(e.target.value.split('\n'))}
-                      placeholder={'Guru membuka pelajaran dengan salam, doa, dan menyapa murid.\nGuru memeriksa kehadiran siswa.\nGuru melakukan apersepsi dengan pertanyaan pemantik...'}
+                      placeholder={'Guru membuka pelajaran dengan salam, doa, dan menyapa murid.\nGuru memeriksa kehadiran murid.\nGuru melakukan apersepsi dengan pertanyaan pemantik...'}
                       className="w-full px-3 py-2 border border-black rounded-lg text-xs bg-white leading-relaxed font-mono"
                     />
                     <div className="flex flex-wrap gap-1.5">
@@ -1030,7 +1030,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
                       </button>
                     </label>
 
-                    <div className="border border-black rounded-lg overflow-hidden">
+                    <div className="border border-black rounded-lg overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead>
                           <tr className="bg-neutral-100 border-b border-black text-left font-bold">
@@ -1085,7 +1085,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
                     <span className="text-[11px] font-bold text-neutral-600 block mb-1.5">
                       👁️ Pratinjau Tampilan Tabel di Dokumen RPP Resmi:
                     </span>
-                    <div className="border border-black max-w-xl mx-auto bg-white shadow-sm">
+                    <div className="border border-black max-w-xl mx-auto bg-white shadow-sm overflow-x-auto">
                       <div className="bg-amber-100 font-bold p-1.5 border-b border-black text-[11px] text-center">
                         {currentTable.judul}
                       </div>
@@ -1265,7 +1265,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
               {/* Lampiran 2: LKPD (Semua teks isi dihapus kecuali judul headernya, kolom tautan & kode embed) */}
               <div className="border-2 border-black rounded-xl overflow-hidden bg-white shadow-[3px_3px_0px_#000]">
                 <div className="bg-neutral-100 p-2.5 border-b border-black font-black text-xs uppercase flex items-center justify-between">
-                  <span>Lampiran 2: LKPD (Lembar Kerja Peserta Didik)</span>
+                  <span>Lampiran 2: LKPD (Lembar Kerja Murid)</span>
                   <span className="text-[10px] font-mono text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded">
                     Judul Header & Tautan + Embed
                   </span>
@@ -1356,83 +1356,11 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
                 </div>
               </div>
 
-              {/* Lampiran 4: Editor Tabel Rekapitulasi Nilai Siswa (27 Siswa) */}
-              <div className="border-2 border-black rounded-xl overflow-hidden bg-white shadow-[3px_3px_0px_#000]">
-                <div className="bg-neutral-100 p-2.5 border-b border-black font-black text-xs uppercase flex items-center justify-between">
-                  <span>Lampiran 4: Editor Input Tabel Rekapitulasi Observasi Nilai Siswa (27 Siswa)</span>
-                  <span className="text-[10px] font-mono text-emerald-800 font-bold">Otomatis Hitung Nilai Akhir</span>
-                </div>
-                <div className="p-3 overflow-x-auto max-h-96">
-                  <table className="w-full text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-neutral-200 border-b border-black font-bold">
-                        <th className="p-1 border-r border-black w-8 text-center">No</th>
-                        <th className="p-1 border-r border-black text-left w-56">Nama Siswa</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Aktif (1-4)</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Sama (1-4)</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Jawab (1-4)</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Disiplin (1-4)</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Tuntas (1-4)</th>
-                        <th className="p-1 border-r border-black w-16 text-center">Total</th>
-                        <th className="p-1 w-16 text-center">Nilai</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-neutral-200">
-                      {lampiran.rekapNilaiSiswaContoh.map((mhs, idx) => (
-                        <tr key={mhs.no} className={idx % 2 === 0 ? 'bg-neutral-50/50' : 'bg-white'}>
-                          <td className="p-1 border-r border-neutral-300 font-bold text-center">{mhs.no}</td>
-                          <td className="p-1 border-r border-neutral-300">
-                            <input
-                              type="text"
-                              value={mhs.nama}
-                              onChange={(e) => {
-                                const newRekap = [...lampiran.rekapNilaiSiswaContoh];
-                                newRekap[idx] = { ...newRekap[idx], nama: e.target.value };
-                                updateField('rppFormat.lampiran.rekapNilaiSiswaContoh', newRekap);
-                              }}
-                              className="w-full px-1.5 py-0.5 border border-neutral-300 rounded text-xs bg-white"
-                            />
-                          </td>
-                          {(['keaktifan', 'kerjasama', 'tanggungJawab', 'disiplin', 'ketuntasan'] as const).map(
-                            (col) => (
-                              <td key={col} className="p-1 border-r border-neutral-300 text-center">
-                                <input
-                                  type="number"
-                                  min={1}
-                                  max={4}
-                                  value={mhs[col]}
-                                  onChange={(e) => {
-                                    const val = Math.min(4, Math.max(1, parseInt(e.target.value) || 1));
-                                    const newRekap = [...lampiran.rekapNilaiSiswaContoh];
-                                    const updatedItem = { ...newRekap[idx], [col]: val };
-                                    const total =
-                                      updatedItem.keaktifan +
-                                      updatedItem.kerjasama +
-                                      updatedItem.tanggungJawab +
-                                      updatedItem.disiplin +
-                                      updatedItem.ketuntasan;
-                                    const nilai = Math.round((total / 20) * 100);
-                                    updatedItem.totalSkor = total;
-                                    updatedItem.nilaiAkhir = nilai;
-                                    newRekap[idx] = updatedItem;
-                                    updateField('rppFormat.lampiran.rekapNilaiSiswaContoh', newRekap);
-                                  }}
-                                  className="w-12 text-center font-mono py-0.5 border border-neutral-300 rounded text-xs bg-white"
-                                />
-                              </td>
-                            )
-                          )}
-                          <td className="p-1 border-r border-neutral-300 text-center font-mono font-bold text-amber-900">
-                            {mhs.totalSkor}
-                          </td>
-                          <td className="p-1 text-center font-mono font-bold text-emerald-900">
-                            {mhs.nilaiAkhir}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              {/* Lampiran 4: tabel rekap dicetak kosong */}
+              <div className="border border-dashed border-black rounded-xl bg-white p-3 text-xs text-neutral-700">
+                <span className="font-black text-neutral-900">Lampiran 4 (rekap nilai murid)</span> dicetak sebagai tabel
+                kosong untuk diisi tangan, jadi tidak perlu diisi di sini. Unggah gambar atau thumbnail video di
+                Langkah 3 halaman RPP, bagian Media Lampiran.
               </div>
             </div>
           )}

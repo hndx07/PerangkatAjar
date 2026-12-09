@@ -40,7 +40,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
       } else if (type === 'gamification') {
         updated.komponenInti.deepLearningApproach.joyfulLearning.metodeInteraktif = [
           'Troubleshooting Speedrun: Simulasi kompetisi kelompok memecahkan teka-teki gangguan teknis tercepat.',
-          'Sistem Badging: Siswa mengumpulkan badge "Master Presisi", "Safety Champion", dan "Best Collaborator".',
+          'Sistem Badging: Murid mengumpulkan badge "Master Presisi", "Safety Champion", dan "Best Collaborator".',
           'Pameran mini (Gallery Walk) dengan stiker apresiasi apresiatif dari rekan sekelas.',
         ];
       } else if (type === 'mindfulness_safety') {
@@ -51,7 +51,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
         ];
       } else if (type === 'differentiated') {
         updated.komponenInti.pengayaanRemedial.pengayaan = [
-          'Proyek Mandiri Tantangan Industri: Siswa merancang optimasi sistem dengan efisiensi daya/waktu 15% lebih cepat.',
+          'Proyek Mandiri Tantangan Industri: Murid merancang optimasi sistem dengan efisiensi daya/waktu 15% lebih cepat.',
           'Penugasan peran sebagai Kepala Regu / Instruktur Sebaya (Peer Instructor) di meja kerja praktik.',
         ];
         updated.komponenInti.pengayaanRemedial.remedial = [
@@ -77,7 +77,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
       // Inject custom instruction contextually
       if (targetPillar === 'mindful' || targetPillar === 'all') {
         updated.komponenInti.deepLearningApproach.mindfulLearning.aktivitas.unshift(
-          `Fokus Penyesuaian: ${instruction} (Dilatihkan melalui kesadaran kritis siswa).`
+          `Fokus Penyesuaian: ${instruction} (Dilatihkan melalui kesadaran kritis murid).`
         );
       }
       if (targetPillar === 'meaningful' || targetPillar === 'all') {
@@ -99,7 +99,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs no-print">
-      <div className="bg-[#FFFDF7] neo-box-lg max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+      <div className="bg-[#FFFDF7] neo-box-lg max-w-xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 relative">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg bg-neutral-100 hover:bg-rose-100 border-2 border-black"
@@ -191,7 +191,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
               rows={3}
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
-              placeholder="Contoh: Tambahkan penekanan pada penggunaan alat uji digital terbaru dan proyek pembuatan portofolio siswa..."
+              placeholder="Contoh: Tambahkan penekanan pada penggunaan alat uji digital terbaru dan proyek pembuatan portofolio murid..."
               className="w-full p-2.5 border-2 border-black rounded-xl text-xs bg-white focus:ring-2 focus:ring-amber-400"
             />
           </div>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Flame, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { PromptFormData } from '../../materi/types';
 import { generatePromptInduk } from '../../materi/utils/promptGenerator';
 import { PresetSelector } from '../../materi/components/PresetSelector';
@@ -12,6 +12,8 @@ import { PromptPreviewPanel } from '../../materi/components/PromptPreviewPanel';
 import { AutofillModal } from '../../materi/components/AutofillModal';
 import { UnitPicker, UnitStatusLegend } from '../UnitPicker';
 import { LinkPanel } from '../LinkPanel';
+import { BloggerGuide } from '../BloggerGuide';
+import { StepHero } from './StepHero';
 import { StepNav } from '../StepNav';
 import { readLinks } from '../bridge';
 import type { Workspace } from '../useWorkspace';
@@ -21,9 +23,9 @@ import type { WorkflowUnit } from '../types';
 const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ unit, onReset }) => {
   const cp = unit.atpItems[0]?.capaianPembelajaran;
   return (
-    <section className="bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] no-print">
+    <section className="rt-card no-print">
       <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-display font-black text-sm text-neutral-900">
+        <span className="font-semibold text-sm text-neutral-900">
           Dasar dari ATP — Unit {unit.nomor}: {unit.judul}
         </span>
         <span className="text-[11px] font-mono font-bold bg-amber-100 border border-black rounded px-2 py-0.5">
@@ -41,7 +43,7 @@ const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ uni
         {unit.atpItems.length > 0 ? (
           <ul className="space-y-2">
             {unit.atpItems.map((a) => (
-              <li key={a.id} className="border border-black rounded-lg p-2.5 bg-neutral-50">
+              <li key={a.id} className="border border-[#e5e0da] rounded-lg p-2.5 bg-[#fcfbfa]">
                 <span className="font-mono font-black bg-white border border-black rounded px-1.5 py-0.5 mr-2">
                   {a.kodeTp}
                 </span>
@@ -65,7 +67,7 @@ const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ uni
           <button
             type="button"
             onClick={onReset}
-            className="neo-btn px-3 py-1.5 bg-white hover:bg-amber-50 text-black rounded-lg text-xs font-bold flex items-center gap-1.5"
+            className="rt-btn rt-btn-sm"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Isi ulang dari ATP
@@ -92,7 +94,7 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   if (!activeUnit || !materiForm) {
     return (
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-12">
-        <div className="bg-white border-[3px] border-black rounded-2xl shadow-[5px_5px_0px_#000] p-6 text-center space-y-3">
+        <div className="rt-card p-6 text-center space-y-3">
           <h2 className="font-display font-black text-xl">Belum ada unit materi</h2>
           <p className="text-sm text-neutral-700">
             Unggah Excel CP/RPP atau pilih contoh data di Langkah 1 agar unit materi tersedia.
@@ -100,7 +102,7 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
           <button
             type="button"
             onClick={() => ws.goToStep('atp')}
-            className="neo-btn px-4 py-2 bg-amber-300 text-black rounded-lg text-sm font-black inline-flex items-center gap-2"
+            className="rt-btn rt-btn-primary"
           >
             <ArrowLeft className="w-4 h-4" />
             Ke Langkah 1: ATP
@@ -149,35 +151,19 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   ].join('|');
 
   return (
-    <div className="flex-1 flex flex-col vintage-dot-bg">
+    <div className="flex-1 flex flex-col">
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-5">
-        {/* Banner langkah */}
-        <section className="bg-rose-300 border-2 border-black rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider border-2 border-black rounded bg-[#FEF08A] mb-2">
-              <Flame className="w-3.5 h-3.5 text-orange-600 fill-orange-500" />
-              Langkah 2 dari 3 · Materi
-            </div>
-            <h2 className="font-display font-black text-lg sm:text-xl text-black leading-tight">
-              Buat prompt slide materi untuk setiap unit ATP
-            </h2>
-            <p className="text-xs text-neutral-900 font-medium mt-1">
-              Pilih unit, periksa isian yang sudah terisi otomatis dari ATP, salin prompt ke AI, lalu hubungkan
-              tautan hasilnya ke RPP di panel hijau di bawah.
-            </p>
-          </div>
-          <div className="shrink-0 bg-white border-2 border-black rounded-xl px-3 py-2 shadow-[2px_2px_0px_#000] text-center">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600">Materi terhubung</div>
-            <div className="font-display font-black text-xl tabular-nums">
-              {ws.linkedCount}/{ws.units.length}
-            </div>
-          </div>
-        </section>
+        <StepHero langkah="Langkah 2 dari 4 · Materi" judul="Buat prompt slide materi untuk setiap unit">
+          Pilih unit, periksa isian yang sudah terisi otomatis dari ATP, salin prompt ke AI, lalu tempel tautan hasilnya
+          di panel “Hubungkan hasil materi ke RPP”.
+        </StepHero>
+
+        <BloggerGuide />
 
         {/* Pemilih unit */}
         <section className="space-y-2 no-print" aria-label="Pilih unit">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display font-black text-sm text-neutral-900">Pilih unit materi</h3>
+            <h3 className="font-semibold text-sm text-neutral-900">Pilih unit materi</h3>
             <UnitStatusLegend />
           </div>
           <UnitPicker
@@ -236,7 +222,7 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
       </main>
 
       <StepNav
-        hint="Salin prompt ke AI, lalu tempel tautan hasilnya di panel hijau. Tautan bersifat opsional; Anda bisa lanjut kapan saja."
+        hint="Salin prompt ke AI, terbitkan hasilnya, lalu tempel tautannya di panel tautan. Bersifat opsional; Anda bisa lanjut kapan saja."
         backLabel="Kembali ke ATP"
         onBack={() => ws.goToStep('atp')}
         nextLabel={`Lanjut ke RPP Unit ${activeUnit.nomor}`}

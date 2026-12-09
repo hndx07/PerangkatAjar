@@ -1,165 +1,116 @@
 import React from 'react';
-import { ExternalLink, FileSpreadsheet, FileText, Link2, Save, Sparkles } from 'lucide-react';
-import { DocumentTabs } from '../../rpp/components/DocumentTabs';
-import { PrintableDocument } from '../../rpp/components/PrintableDocument';
-import { UnitPicker } from '../UnitPicker';
+import { ExternalLink, FileSpreadsheet, Link2, PencilLine, Sparkles } from 'lucide-react';
+import { UnitPicker, UnitStatusLegend } from '../UnitPicker';
+import { MediaLampiranPanel } from '../MediaLampiranPanel';
 import { StepNav } from '../StepNav';
+import { StepHero } from './StepHero';
 import { isMateriLinked, readLinks } from '../bridge';
 import type { Workspace } from '../useWorkspace';
 
-/** Langkah 3: tinjau, sunting, dan cetak RPP Deep Learning lengkap dengan lampiran materi dari Langkah 2. */
+/** Langkah 3: lengkapi RPP dan lampiran unit terpilih. Pratinjau dan cetak ada di Langkah 4. */
 export const RppStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   const unit = ws.activeUnit;
-  const linked = unit ? isMateriLinked(unit.modul) : false;
-  const links = unit ? readLinks(unit.modul) : null;
 
-  const printLabel =
-    ws.documentMode === 'atp_only'
-      ? 'Cetak ATP (F4)'
-      : ws.documentMode === 'modul_selected'
-        ? `Cetak RPP Unit ${ws.safeModulIndex + 1} (F4)`
-        : ws.documentMode === 'lampiran_selected'
-          ? `Cetak Lampiran Unit ${ws.safeModulIndex + 1} (F4)`
-          : 'Cetak Dokumen (F4)';
+  if (!unit) {
+    return (
+      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-12">
+        <div className="rt-card p-6 text-center space-y-3">
+          <h2 className="font-semibold text-xl">Belum ada unit RPP</h2>
+          <p className="text-sm text-neutral-600">Unggah Excel atau pilih contoh data di Langkah 1 terlebih dahulu.</p>
+          <button type="button" onClick={() => ws.goToStep('atp')} className="rt-btn rt-btn-primary">
+            Ke Langkah 1: ATP
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const linked = isMateriLinked(unit.modul);
+  const links = readLinks(unit.modul);
 
   return (
     <div className="flex-1 flex flex-col">
-    <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 space-y-4">
-      {/* Judul langkah + aksi (satu baris, tanpa tombol ganda) */}
-      <div className="bg-emerald-300 border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 no-print">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
-            <FileText className="w-5 h-5 text-emerald-700" />
+      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 space-y-5">
+        <StepHero langkah="Langkah 3 dari 4 · RPP" judul="Lengkapi RPP dan lampiran">
+          Pilih unit, sunting isi RPP, lalu tambahkan gambar atau thumbnail video untuk lampiran. Dokumen akhir dapat
+          diperiksa dan dicetak di Langkah 4.
+        </StepHero>
+
+        <section className="space-y-2 no-print" aria-label="Pilih unit">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold text-sm text-neutral-900">Pilih unit</h3>
+            <UnitStatusLegend />
           </div>
-          <div>
-            <div className="text-[11px] font-black uppercase tracking-wider text-neutral-800">
-              Langkah 3 dari 3 · RPP
+          <UnitPicker units={ws.units} materi={ws.materi} activeIndex={ws.safeModulIndex} onSelect={(i) => ws.openUnit(i)} />
+        </section>
+
+        <div className="grid gap-4 md:grid-cols-2 no-print">
+          {/* Isi RPP */}
+          <section className="rt-card p-4 flex flex-col gap-3" aria-labelledby="isi-rpp">
+            <div>
+              <span className="rt-label">Unit {unit.nomor}</span>
+              <h3 id="isi-rpp" className="font-semibold text-lg text-neutral-900 leading-tight">{unit.judul}</h3>
+              <p className="text-sm text-neutral-600 mt-1">
+                Sunting desain pembelajaran, sintaks, eksplorasi, dan asesmen RPP unit ini.
+              </p>
             </div>
-            <h2 className="font-display font-black text-base sm:text-lg text-black leading-tight">
-              RPP Deep Learning &amp; lampiran
-            </h2>
-          </div>
+            <div className="flex flex-wrap gap-2 mt-auto">
+              <button type="button" onClick={() => ws.handleOpenRppEditor('sintaks')} className="rt-btn rt-btn-dark">
+                <PencilLine className="w-4 h-4 text-[#38BDF8]" />
+                Buka editor RPP
+              </button>
+              <button type="button" onClick={() => ws.setIsAiRefineModalOpen(true)} className="rt-btn">
+                <Sparkles className="w-4 h-4 text-[#0369A1]" />
+                Perkaya dengan AI
+              </button>
+              <button type="button" onClick={ws.handleExportRpp} className="rt-btn" title="Unduh seluruh RPP sebagai file Excel">
+                <FileSpreadsheet className="w-4 h-4 text-[#0369A1]" />
+                Unduh RPP (Excel)
+              </button>
+            </div>
+          </section>
+
+          {/* Status materi (Lampiran 1-2) */}
+          <section className="rt-card-sand p-4 flex flex-col gap-3" aria-labelledby="status-materi">
+            <div>
+              <span className="rt-label">Lampiran 1 &amp; 2</span>
+              <h3 id="status-materi" className="font-semibold text-lg text-neutral-900 leading-tight">
+                {linked ? 'Materi sudah terhubung' : 'Materi belum terhubung'}
+              </h3>
+              <p className="text-sm text-neutral-600 mt-1 break-words">
+                {linked && links.tautanMateri ? (
+                  <a
+                    href={links.tautanMateri}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#0369A1] underline font-mono text-xs break-all"
+                  >
+                    {links.tautanMateri}
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                ) : (
+                  'Tautan slide materi dan LKPD diisi di Langkah 2. Lampiran 1 masih kosong sampai tautan dihubungkan.'
+                )}
+              </p>
+            </div>
+            <div className="mt-auto">
+              <button type="button" onClick={() => ws.openUnit(unit.index, 'materi')} className="rt-btn">
+                <Link2 className="w-4 h-4 text-[#0369A1]" />
+                {linked ? 'Ubah tautan di Langkah 2' : 'Buat materi di Langkah 2'}
+              </button>
+            </div>
+          </section>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`px-2.5 py-1.5 border-2 border-black rounded-lg text-[11px] font-bold flex items-center gap-1.5 ${
-              ws.storageStatus === 'ok' ? 'bg-white text-black' : 'bg-red-200 text-black'
-            }`}
-            title="Hasil editan disimpan otomatis di browser ini."
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span>{ws.storageStatus === 'ok' ? `Tersimpan · ${ws.savedKb} KB` : 'Penyimpanan bermasalah'}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => ws.setIsAiRefineModalOpen(true)}
-            className="neo-btn px-3 py-1.5 bg-white hover:bg-neutral-50 text-black text-xs font-bold rounded-lg flex items-center gap-1.5"
-            title="Kustomisasi & perkaya RPP dengan AI"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-violet-700" />
-            <span>AI Refiner</span>
-          </button>
-          <button
-            type="button"
-            onClick={ws.handleExportRpp}
-            className="neo-btn px-3 py-1.5 bg-white hover:bg-neutral-50 text-black text-xs font-bold rounded-lg flex items-center gap-1.5"
-            title="Ekspor seluruh RPP ke Excel terintegrasi"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
-            <span>Ekspor RPP</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="neo-btn px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-xs font-black rounded-lg flex items-center gap-1.5"
-            title="Cetak dokumen yang sedang tampil: Landscape F4 (330 × 215 mm)"
-          >
-            <FileText className="w-3.5 h-3.5 text-amber-400" />
-            <span>{printLabel}</span>
-          </button>
-        </div>
-      </div>
+        <MediaLampiranPanel key={unit.key + unit.index} unit={unit} onSave={ws.saveLampiranMedia} />
+      </main>
 
-      {/* Pemilih unit (satu-satunya) + status materi */}
-      <section className="space-y-3 no-print" aria-label="Unit dan status materi">
-        <UnitPicker
-          units={ws.units}
-          materi={ws.materi}
-          activeIndex={ws.safeModulIndex}
-          onSelect={(i) => ws.openUnit(i)}
-        />
-
-        {unit && (
-          <div
-            className={`border-2 border-black rounded-xl p-3 shadow-[3px_3px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-              linked ? 'bg-emerald-50' : 'bg-amber-50'
-            }`}
-          >
-            <div className="text-xs text-neutral-800 min-w-0">
-              {linked ? (
-                <>
-                  <span className="font-black">✓ Materi Unit {unit.nomor} sudah terhubung.</span>{' '}
-                  {links?.tautanMateri && (
-                    <a
-                      href={links.tautanMateri}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 underline font-mono break-all"
-                    >
-                      {links.tautanMateri}
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
-                  )}
-                </>
-              ) : (
-                <span>
-                  <span className="font-black">Materi Unit {unit.nomor} belum terhubung.</span> Lampiran 1 masih
-                  kosong.
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => ws.openUnit(unit.index, 'materi')}
-              className="neo-btn shrink-0 px-3 py-1.5 bg-rose-300 hover:bg-rose-200 text-black rounded-lg text-xs font-black flex items-center gap-1.5"
-            >
-              <Link2 className="w-3.5 h-3.5" />
-              {linked ? 'Ubah materi unit ini' : 'Buat materi unit ini'}
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Dokumen siap cetak */}
-      <section aria-label="Dokumen siap cetak">
-        <DocumentTabs
-          documentMode={ws.documentMode}
-          setDocumentMode={ws.setDocumentMode}
-          modulAjarList={ws.currentModulAjarList}
-          selectedModulIndex={ws.safeModulIndex}
-          setSelectedModulIndex={ws.setSelectedModulIndex}
-          watermarkOpacity={ws.watermarkOpacity}
-          setWatermarkOpacity={ws.setWatermarkOpacity}
-          onOpenRppEditor={ws.handleOpenRppEditor}
-          hideUnitSelector
-        />
-
-        <PrintableDocument
-          identity={ws.identity}
-          atpList={ws.currentAtpList}
-          modulAjarList={ws.currentModulAjarList}
-          selectedModulIndex={ws.safeModulIndex}
-          documentMode={ws.documentMode}
-          watermarkOpacity={ws.watermarkOpacity}
-          onOpenRppEditor={ws.handleOpenRppEditor}
-        />
-      </section>
-    </main>
       <StepNav
-        hint="Pilih jenis dokumen dan unit, periksa tampilannya, lalu tekan tombol cetak di bagian atas."
+        hint="Pastikan RPP dan media lampiran sudah sesuai, lalu lanjut untuk preview dan cetak."
         backLabel="Kembali ke Materi"
         onBack={() => ws.goToStep('materi')}
+        nextLabel="Lanjut ke Preview & Cetak"
+        onNext={() => ws.goToStep('cetak')}
       />
     </div>
   );

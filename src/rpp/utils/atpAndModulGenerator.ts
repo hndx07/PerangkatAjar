@@ -104,7 +104,7 @@ export function generatePerangkatAjar(
 
   rawRows.forEach((row, index) => {
     const elemen = row.elemen || `Elemen ${index + 1}`;
-    const cp = row.capaianPembelajaran || 'Peserta didik mampu memahami dan menerapkan kompetensi dasar secara profesional.';
+    const cp = row.capaianPembelajaran || 'Murid mampu memahami dan menerapkan kompetensi dasar secara profesional.';
     const materi = row.materi || 'Materi Pokok';
     const jp = typeof row.jp === 'number' ? row.jp : parseInt(String(row.jp || '12'), 10) || 12;
 
@@ -141,7 +141,7 @@ export function generatePerangkatAjar(
     // TP 1: Konseptual & Analitis
     const tp1Code = `${index + 1}.1`;
     const kompetensi1 = ['Memahami konsep', 'Menganalisis prinsip kerja', 'Mengidentifikasi karakteristik'];
-    const tp1 = `Peserta didik mampu menganalisis konsep dasar dan karakteristik ${subTopics[0] || materi} dengan bernalar kritis dan teliti sesuai standar operasional.`;
+    const tp1 = `Murid mampu menganalisis konsep dasar dan karakteristik ${subTopics[0] || materi} dengan bernalar kritis dan teliti sesuai standar operasional.`;
     const atp1 = `Mengamati fenomena kasus nyata, mengidentifikasi komponen ${subTopics[0] || materi}, mendiskusikan mekanisme kerja, dan menyimpulkan prinsip fundamental secara terstruktur.`;
 
     atpList.push({
@@ -166,7 +166,7 @@ export function generatePerangkatAjar(
     const secondTopic = subTopics.length > 1 ? subTopics.slice(1).join(', ') : `${materi} dalam aplikasi nyata`;
     const tp2Code = `${index + 1}.2`;
     const kompetensi2 = ['Mempraktikkan', 'Menguji / Troubleshooting', 'Mengevaluasi hasil'];
-    const tp2 = `Peserta didik mampu mempraktikkan, merancang, dan menguji ${secondTopic} dengan mematuhi keselamatan kerja K3LH serta berkolaborasi secara kreatif dalam tim kerja.`;
+    const tp2 = `Murid mampu mempraktikkan, merancang, dan menguji ${secondTopic} dengan mematuhi keselamatan kerja K3LH serta berkolaborasi secara kreatif dalam tim kerja.`;
     const atp2 = `Merancang lembar kerja/job sheet, melaksanakan praktik hands-on ${secondTopic}, menguji fungsionalitas, memecahkan kendala (troubleshooting), serta menyusun laporan hasil kerja.`;
 
     atpList.push({
@@ -355,22 +355,11 @@ export function generatePerangkatAjarFromRpp(
   const atpList: AlurTujuanPembelajaranItem[] = [];
   const modulAjarList: ModulAjarData[] = [];
 
-  // Sample student names for Lampiran 4
-  const sampleStudentNames = [
-    'ACHMAD RIZQI MAULANA', 'AFDAL MAULANA YUSUF', 'ALBANI BUDIHARI', 'ARIF KOMARUDIN',
-    'BAGUS ALIFIANSYAH', 'DAVID HELMI ABDILLAH', 'DIMAS WASIS ARDIANTO', 'DINIA FATMA',
-    'EKA PUTRA RAMADHANU', 'ESA SIGIT', 'FADHIL HADI NUGROHO', 'FAHMI KHAFID',
-    'FARKHAN ASHAR FIRDAUS', 'IFAN MAULANA', 'INDRA RAFI RAMADANI', 'KHOIRIL HADHI',
-    'LUKY ANDRIAS IMAWAN', 'M. ARDIYAN AFENDI', 'MOCHAMMAD FACHRUL FAHIM AKBAR',
-    'MUHAMAD FAHRUL ARVAN', 'MUHAMAD RIZKI NAFIUDIN', 'MUHAMMAD NURUL AZHAR',
-    'PUTRA WILLYAM FAJAR ABDILLAH', 'ROFI VIRMAN MAULANA', 'SYAFI\'IL ANAM',
-    'TRI AKBAR NUGROHO', 'WILDAN KHAERUL FAIZ'
-  ];
 
   rppRows.forEach((row, index) => {
     const unitNo = index + 1;
     const elemen = row.elemen || `Elemen ${unitNo}`;
-    const cp = row.capaianPembelajaran || 'Peserta didik memahami dan menerapkan kompetensi dasar secara profesional.';
+    const cp = row.capaianPembelajaran || 'Murid memahami dan menerapkan kompetensi dasar secara profesional.';
     const materi = row.materi || `Materi Pokok Unit ${unitNo}`;
     const jpNum = typeof row.jp === 'number' ? row.jp : parseInt(String(row.jp || '12'), 10) || 12;
 
@@ -383,7 +372,7 @@ export function generatePerangkatAjarFromRpp(
     // 1. ATP: tiap nomor TP menjadi satu baris ATP, dipasangkan dengan Tahap yang bernomor sama
     const tpFormatted = row.tujuanPembelajaran
       ? row.tujuanPembelajaran.trim()
-      : `Peserta didik mampu menganalisis, mempraktikkan, dan memecahkan permasalahan pada materi ${materi} dengan bernalar kritis dan mandiri.`;
+      : `Murid mampu menganalisis, mempraktikkan, dan memecahkan permasalahan pada materi ${materi} dengan bernalar kritis dan mandiri.`;
 
     const alurFormatted = row.alurPembelajaran ||
       `Tahap 1: Orientasi konsep dasar ${materi}, Tahap 2: Diskusi studi kasus & pembuktian parameter, Tahap 3: Praktik unjuk kerja terapan, Tahap 4: Refleksi 3-2-1 dan asesmen sumatif.`;
@@ -418,26 +407,8 @@ export function generatePerangkatAjarFromRpp(
     });
 
     // 2. Build ModulAjarData (RPP Deep Learning) synchronized with all columns
-    const rekapNilaiSiswaContoh = sampleStudentNames.map((nama, idx) => {
-      const keaktifan = (idx % 3 === 0) ? 4 : 3;
-      const kerjasama = (idx % 2 === 0) ? 4 : 3;
-      const tanggungJawab = (idx % 4 === 0) ? 4 : 3;
-      const disiplin = (idx % 5 === 0) ? 3 : 4;
-      const ketuntasan = (idx % 6 === 0) ? 2 : 3;
-      const totalSkor = keaktifan + kerjasama + tanggungJawab + disiplin + ketuntasan;
-      const nilaiAkhir = Math.round((totalSkor / 20) * 100);
-      return {
-        no: idx + 1,
-        nama,
-        keaktifan,
-        kerjasama,
-        tanggungJawab,
-        disiplin,
-        ketuntasan,
-        totalSkor,
-        nilaiAkhir,
-      };
-    });
+    // Tabel rekap sengaja dikosongkan: diisi tangan setelah dicetak.
+    const rekapNilaiSiswaContoh: ModulAjarData['rppFormat']['lampiran']['rekapNilaiSiswaContoh'] = [];
 
     const kes = pisahKesiapan(row.kesiapanPesertaDidik);
     const kem = pisahKemitraan(row.kemitraan);
@@ -590,7 +561,7 @@ export function generatePerangkatAjarFromRpp(
             asesmenAkhir: row.asesmenAkhir || 'Terlampir (Penilaian Sikap Spiritual, Sikap Sosial, Pengetahuan Kelompok, Keterampilan, dan Sumatif).',
           },
           asesmenAwalInstrumen: {
-            tujuan: 'Mengetahui pengetahuan awal, kesiapan belajar, serta kondisi awal fisik dan mental para peserta didik.',
+            tujuan: 'Mengetahui pengetahuan awal, kesiapan belajar, serta kondisi awal fisik dan mental para murid.',
             daftarPertanyaan: [
               { no: 1, pertanyaan: 'Apa kabar hari ini? Apakah baik-baik saja dan siap belajar?' },
               { no: 2, pertanyaan: 'Apakah ada yang merasa kurang sehat hari ini?' },
@@ -601,13 +572,13 @@ export function generatePerangkatAjarFromRpp(
             tujuanEvaluasi: 'Menilai motivasi dan persepsi awal Murid terhadap pentingnya pembelajaran mendalam ini.',
           },
           asesmenProsesDetail: {
-            diskusi: row.asesmenProses || 'Melatih kemampuan peserta didik dalam berkolaborasi dengan kelompoknya, melatih berbicara dan berani mengungkapkan pendapat.',
-            presentasi: 'Melatih kemampuan peserta didik dalam berbicara di depan umum, berani mengajukan pertanyaan terhadap pemaparan kelompok lain.',
+            diskusi: row.asesmenProses || 'Melatih kemampuan murid dalam berkolaborasi dengan kelompoknya, melatih berbicara dan berani mengungkapkan pendapat.',
+            presentasi: 'Melatih kemampuan murid dalam berbicara di depan umum, berani mengajukan pertanyaan terhadap pemaparan kelompok lain.',
             unjukKerja: 'Menilai keterampilan proses yang dimiliki setiap anak dan memantau perkembangannya secara berkelanjutan.',
           },
           asesmenSumatifDetail: {
             pengantar: row.asesmenAkhir ||
-              'Dilaksanakan di akhir pembelajaran untuk mengukur tingkat capaian pemahaman peserta didik guna menentukan langkah selanjutnya.',
+              'Dilaksanakan di akhir pembelajaran untuk mengukur tingkat capaian pemahaman murid guna menentukan langkah selanjutnya.',
             sikapSpiritual: {
               teknik: 'Penilaian diri',
               instrumen: 'Rubrik Checklist',
@@ -682,12 +653,12 @@ export function generatePerangkatAjarFromRpp(
           },
         },
         pengayaanDanRemedial: {
-          pengayaan: row.pengayaanRemedial ? `Pengayaan: ${row.pengayaanRemedial}` : 'Diberikan penugasan studi kasus industri lanjutan dan eksplorasi teknologi terkini bagi peserta didik yang telah melampaui KKTP.',
-          remedial: 'Diberikan bimbingan terfokus dan penugasan ulang pada indikator yang belum dikuasai peserta didik.',
+          pengayaan: row.pengayaanRemedial ? `Pengayaan: ${row.pengayaanRemedial}` : 'Diberikan penugasan studi kasus industri lanjutan dan eksplorasi teknologi terkini bagi murid yang telah melampaui KKTP.',
+          remedial: 'Diberikan bimbingan terfokus dan penugasan ulang pada indikator yang belum dikuasai murid.',
         },
         refleksiGuruDanPesertaDidik: {
           refleksiGuru: [
-            { no: 1, aspek: 'Keterlibatan Peserta Didik', refleksi: 'Apakah seluruh peserta didik aktif terlibat dalam tahapan pembelajaran?' },
+            { no: 1, aspek: 'Keterlibatan Murid', refleksi: 'Apakah seluruh murid aktif terlibat dalam tahapan pembelajaran?' },
             { no: 2, aspek: 'Pencapaian Tujuan', refleksi: 'Apakah sintaks pembelajaran mendalam berhasil mengantarkan murid mencapai tujuan pembelajaran?' },
             { no: 3, aspek: 'Efektivitas Waktu', refleksi: 'Apakah alokasi waktu yang direncanakan cukup untuk praktik dan refleksi?' },
           ],
@@ -711,15 +682,15 @@ export function generatePerangkatAjarFromRpp(
         lampiran: {
           lkpd: {
             nomor: `LKPD-${unitNo}`,
-            judul: `LEMBAR KERJA PESERTA DIDIK (LKPD) - ${materi.toUpperCase()}`,
+            judul: `LEMBAR KERJA MURID (LKPD) - ${materi.toUpperCase()}`,
             tautan: row.tautanLkpd || 'https://docs.google.com/document/d/1sample-lkpd-smk-muhammadiyah-bawang/preview',
             embedCode: row.embedLkpd || '',
           },
           bahanBacaan: {
-            judul: `Bahan Bacaan Siswa & Guru: Konsep Fundamental & Terapan ${materi}`,
+            judul: `Bahan Bacaan Murid & Guru: Konsep Fundamental & Terapan ${materi}`,
             tautan: row.tautanMateri || 'https://guru.kemdikbud.go.id/',
             embedCode: row.embedMateri || '',
-            pengantarFungsi: `Materi ${materi} merupakan kompetensi inti yang membekali peserta didik dengan kecakapan analitis dan praktis berstandar industri.`,
+            pengantarFungsi: `Materi ${materi} merupakan kompetensi inti yang membekali murid dengan kecakapan analitis dan praktis berstandar industri.`,
             analogiIlustrasi: `Memahami ${materi} seperti merawat dan mengoperasikan mesin presisi: setiap bagian memiliki fungsi spesifik yang saling menopang secara harmonis.`,
             pembahasan1: {
               judul: `Prinsip Operasional dan Landasan Teori ${materi}`,
@@ -801,7 +772,7 @@ function generateRppForMaterial(
 ): ModulAjarData {
   const materi = row.materi || `Materi Pokok ${modulNumber}`;
   const elemen = row.elemen || `Elemen ${modulNumber}`;
-  const cp = row.capaianPembelajaran || 'Peserta didik memahami dan menerapkan kompetensi dasar.';
+  const cp = row.capaianPembelajaran || 'Murid memahami dan menerapkan kompetensi dasar.';
   const isUmum = identity.kategoriMapel === 'umum';
 
   // Topic-specific customizers
@@ -875,38 +846,9 @@ function generateRppForMaterial(
     ];
   }
 
-  // 27 Representative Student Sample for Lampiran 4
-  const sampleStudentNames = [
-    'ACHMAD RIZQI MAULANA', 'AFDAL MAULANA YUSUF', 'ALBANI BUDIHARI', 'ARIF KOMARUDIN',
-    'BAGUS ALIFIANSYAH', 'DAVID HELMI ABDILLAH', 'DIMAS WASIS ARDIANTO', 'DINIA FATMA',
-    'EKA PUTRA RAMADHANU', 'ESA SIGIT', 'FADHIL HADI NUGROHO', 'FAHMI KHAFID',
-    'FARKHAN ASHAR FIRDAUS', 'IFAN MAULANA', 'INDRA RAFI RAMADANI', 'KHOIRIL HADHI',
-    'LUKY ANDRIAS IMAWAN', 'M. ARDIYAN AFENDI', 'MOCHAMMAD FACHRUL FAHIM AKBAR',
-    'MUHAMAD FAHRUL ARVAN', 'MUHAMAD RIZKI NAFIUDIN', 'MUHAMMAD NURUL AZHAR',
-    'PUTRA WILLYAM FAJAR ABDILLAH', 'ROFI VIRMAN MAULANA', 'SYAFI\'IL ANAM',
-    'TRI AKBAR NUGROHO', 'WILDAN KHAERUL FAIZ'
-  ];
 
-  const rekapNilaiSiswaContoh = sampleStudentNames.map((nama, idx) => {
-    const keaktifan = (idx % 3 === 0) ? 4 : 3;
-    const kerjasama = (idx % 2 === 0) ? 4 : 3;
-    const tanggungJawab = (idx % 4 === 0) ? 4 : 3;
-    const disiplin = (idx % 5 === 0) ? 3 : 4;
-    const ketuntasan = (idx % 6 === 0) ? 2 : 3;
-    const totalSkor = keaktifan + kerjasama + tanggungJawab + disiplin + ketuntasan;
-    const nilaiAkhir = Math.round((totalSkor / 20) * 100);
-    return {
-      no: idx + 1,
-      nama,
-      keaktifan,
-      kerjasama,
-      tanggungJawab,
-      disiplin,
-      ketuntasan,
-      totalSkor,
-      nilaiAkhir,
-    };
-  });
+  // Tabel rekap sengaja dikosongkan: diisi tangan setelah dicetak.
+    const rekapNilaiSiswaContoh: ModulAjarData['rppFormat']['lampiran']['rekapNilaiSiswaContoh'] = [];
 
   return {
     id: `rpp-modul-${modulNumber}-${Date.now()}`,
@@ -1052,7 +994,7 @@ function generateRppForMaterial(
           asesmenAkhir: 'Terlampir (Penilaian Sikap Spiritual, Sikap Sosial, Pengetahuan Kelompok, Keterampilan, dan Sumatif).',
         },
         asesmenAwalInstrumen: {
-          tujuan: 'Mengetahui pengetahuan awal, kesiapan belajar, serta kondisi awal fisik dan mental para peserta didik.',
+          tujuan: 'Mengetahui pengetahuan awal, kesiapan belajar, serta kondisi awal fisik dan mental para murid.',
           daftarPertanyaan: [
             { no: 1, pertanyaan: 'Apa kabar hari ini? Apakah baik-baik saja?' },
             { no: 2, pertanyaan: 'Apakah ada yang sakit hari ini?' },
@@ -1063,13 +1005,13 @@ function generateRppForMaterial(
           tujuanEvaluasi: 'Menilai motivasi dan persepsi awal Murid terhadap pentingnya pembelajaran mendalam ini.',
         },
         asesmenProsesDetail: {
-          diskusi: 'Melatih kemampuan peserta didik dalam berkolaborasi dengan kelompoknya, melatih berbicara dan berani mengungkapkan pendapat, memunculkan ide-idenya, serta bekerja sama dalam tim.',
-          presentasi: 'Melatih kemampuan peserta didik dalam berbicara di depan umum, berani mengajukan pertanyaan terhadap pemaparan hasil kerja kelompok lain, dan memaksimalkan kerja tim.',
+          diskusi: 'Melatih kemampuan murid dalam berkolaborasi dengan kelompoknya, melatih berbicara dan berani mengungkapkan pendapat, memunculkan ide-idenya, serta bekerja sama dalam tim.',
+          presentasi: 'Melatih kemampuan murid dalam berbicara di depan umum, berani mengajukan pertanyaan terhadap pemaparan hasil kerja kelompok lain, dan memaksimalkan kerja tim.',
           unjukKerja: 'Menilai keterampilan proses yang dimiliki setiap anak dan memantau perkembangannya secara berkelanjutan.',
         },
         asesmenSumatifDetail: {
           pengantar:
-            'Dilaksanakan di akhir pembelajaran untuk mengukur tingkat capaian pemahaman peserta didik guna menentukan langkah selanjutnya. Asesmen ini mencakup instrumen individu, kelompok, performa, dan tertulis.',
+            'Dilaksanakan di akhir pembelajaran untuk mengukur tingkat capaian pemahaman murid guna menentukan langkah selanjutnya. Asesmen ini mencakup instrumen individu, kelompok, performa, dan tertulis.',
           sikapSpiritual: {
             teknik: 'Penilaian diri',
             instrumen: 'Rubrik Cheklist',
@@ -1125,39 +1067,39 @@ function generateRppForMaterial(
           rubrikPenilaianSikapObservasi: [
             {
               kriteria: 'Sopan santun',
-              sangatBaik: 'Peserta didik berlaku sopan, baik selama proses pembelajaran maupun di luar kelas.',
-              baik: 'Peserta didik berlaku sopan hanya selama proses pembelajaran di kelas.',
-              cukup: 'Peserta didik berlaku sopan hanya kepada Guru atau peserta didik tertentu.',
-              perluDikembangkan: 'Peserta didik belum menampakkan perilaku sopan dalam interaksi.',
+              sangatBaik: 'Murid berlaku sopan, baik selama proses pembelajaran maupun di luar kelas.',
+              baik: 'Murid berlaku sopan hanya selama proses pembelajaran di kelas.',
+              cukup: 'Murid berlaku sopan hanya kepada Guru atau murid tertentu.',
+              perluDikembangkan: 'Murid belum menampakkan perilaku sopan dalam interaksi.',
             },
             {
               kriteria: 'Percaya diri',
-              sangatBaik: 'Peserta didik berani berpendapat, bertanya, menjawab pertanyaan, serta mengambil keputusan.',
-              baik: 'Peserta didik berani berpendapat, bertanya, atau menjawab pertanyaan bila diminta.',
-              cukup: 'Peserta didik hanya berani menjawab saat Guru bertanya langsung.',
-              perluDikembangkan: 'Peserta didik kesulitan dalam berpendapat, bertanya, maupun menjawab pertanyaan.',
+              sangatBaik: 'Murid berani berpendapat, bertanya, menjawab pertanyaan, serta mengambil keputusan.',
+              baik: 'Murid berani berpendapat, bertanya, atau menjawab pertanyaan bila diminta.',
+              cukup: 'Murid hanya berani menjawab saat Guru bertanya langsung.',
+              perluDikembangkan: 'Murid kesulitan dalam berpendapat, bertanya, maupun menjawab pertanyaan.',
             },
             {
               kriteria: 'Toleransi',
-              sangatBaik: 'Peserta didik dapat menghargai pendapat peserta didik lain dan menerima kesepakatan meskipun berbeda dengan pendapatnya.',
-              baik: 'Peserta didik dapat menghargai pendapat peserta didik lain dan bersedia menerima kesepakatan kelompok.',
-              cukup: 'Peserta didik dapat menghargai pendapat peserta didik lain namun kurang bisa menerima kesepakatan.',
-              perluDikembangkan: 'Peserta didik tidak dapat menghargai pendapat orang lain dan menolak hasil kesepakatan bersama.',
+              sangatBaik: 'Murid dapat menghargai pendapat murid lain dan menerima kesepakatan meskipun berbeda dengan pendapatnya.',
+              baik: 'Murid dapat menghargai pendapat murid lain dan bersedia menerima kesepakatan kelompok.',
+              cukup: 'Murid dapat menghargai pendapat murid lain namun kurang bisa menerima kesepakatan.',
+              perluDikembangkan: 'Murid tidak dapat menghargai pendapat orang lain dan menolak hasil kesepakatan bersama.',
             },
           ],
         },
       },
       pengayaanDanRemedial: {
         pengayaan:
-          'Bagi siswa dengan kecepatan belajar tinggi (advanced), minta mereka membuat studi kasus atau pertanyaan-pertanyaan tambahan tingkat tinggi untuk dijawab mandiri maupun bersama rekan sebaya. Mereka ditantang menyelesaikan analisis optimasi kompleks dengan media digital/simulator dan sekalian mendokumentasikannya dalam portofolio digital.',
+          'Bagi murid dengan kecepatan belajar tinggi (advanced), minta mereka membuat studi kasus atau pertanyaan-pertanyaan tambahan tingkat tinggi untuk dijawab mandiri maupun bersama rekan sebaya. Mereka ditantang menyelesaikan analisis optimasi kompleks dengan media digital/simulator dan sekalian mendokumentasikannya dalam portofolio digital.',
         remedial:
-          'Bagi siswa yang mengalami kesulitan memahami konsep dasar materi, berikan analogi konkret dan bimbingan visual bertahap. Pastikan mereka memahami definisi dan prinsip kerja fundamental sebelum melangkah ke tahap latihan lanjutan. Buatlah latihan terbimbing dengan langkah kerja yang telah disederhanakan.',
+          'Bagi murid yang mengalami kesulitan memahami konsep dasar materi, berikan analogi konkret dan bimbingan visual bertahap. Pastikan mereka memahami definisi dan prinsip kerja fundamental sebelum melangkah ke tahap latihan lanjutan. Buatlah latihan terbimbing dengan langkah kerja yang telah disederhanakan.',
       },
       refleksiGuruDanPesertaDidik: {
         refleksiGuru: [
           { no: 1, aspek: 'Penguasaan Materi', refleksi: 'Apakah saya sudah memahami cukup baik materi dan aktivitas pembelajaran ini?' },
-          { no: 2, aspek: 'Penyampaian Materi', refleksi: 'Apakah materi ini sudah tersampaikan dengan cukup baik, bermakna, dan menyenangkan kepada seluruh peserta didik?' },
-          { no: 3, aspek: 'Umpan Balik', refleksi: 'Apakah peserta didik telah mencapai penguasaan tujuan pembelajaran yang ingin dicapai?' },
+          { no: 2, aspek: 'Penyampaian Materi', refleksi: 'Apakah materi ini sudah tersampaikan dengan cukup baik, bermakna, dan menyenangkan kepada seluruh murid?' },
+          { no: 3, aspek: 'Umpan Balik', refleksi: 'Apakah murid telah mencapai penguasaan tujuan pembelajaran yang ingin dicapai?' },
         ],
         refleksiPesertaDidik: {
           pertanyaanJurnal: [
@@ -1178,16 +1120,16 @@ function generateRppForMaterial(
           ],
         },
         hasilTindakLanjut: [
-          'Dengan menggunakan digitalisasi dan visualisasi dalam proses pembelajaran, siswa semakin bersemangat dan termotivasi.',
-          'Menggunakan model pembelajaran PBL / PjBL membuat siswa bertambah pemahamannya di mana siswa saling berkolaborasi dan memberikan masukan suportif.',
-          'Siswa aktif dalam diskusi kelompok dan berani mengemukakan pendapat secara mandiri tanpa rasa takut salah.',
+          'Dengan menggunakan digitalisasi dan visualisasi dalam proses pembelajaran, murid semakin bersemangat dan termotivasi.',
+          'Menggunakan model pembelajaran PBL / PjBL membuat murid bertambah pemahamannya di mana murid saling berkolaborasi dan memberikan masukan suportif.',
+          'Murid aktif dalam diskusi kelompok dan berani mengemukakan pendapat secara mandiri tanpa rasa takut salah.',
           'Penggunaan media interaktif digital dan pendekatan Deep Learning akan terus dioptimalkan dalam proses pembelajaran berikutnya.',
         ],
       },
       lampiran: {
         lkpd: {
           nomor: `LKPD-DEEP-${modulNumber}`,
-          judul: `LEMBAR KERJA PESERTA DIDIK (LKPD) - ${materi.toUpperCase()}`,
+          judul: `LEMBAR KERJA MURID (LKPD) - ${materi.toUpperCase()}`,
           rangkumanHasilDiskusi: 'Tuliskan rangkuman pokok bahasan dan kesimpulan hasil diskusi kelompok kalian di sini...',
           pertanyaanDiskusi: [
             { no: 1, pertanyaan: `Jelaskan pengertian fundamental dan fungsi utama dari ${materi}!` },
@@ -1204,12 +1146,12 @@ function generateRppForMaterial(
           ],
         },
         bahanBacaan: {
-          judul: `BAHAN BACAAN GURU DAN PESERTA DIDIK: ${materi.toUpperCase()}`,
+          judul: `BAHAN BACAAN GURU DAN MURID: ${materi.toUpperCase()}`,
           pengantarFungsi: `${materi} merupakan komponen esensial dalam penguasaan kompetensi kejuruan Kurikulum Merdeka. Memahami konsep ini dapat dianalogikan seperti suatu mesin terpadu yang memproses variabel masukan (input) secara terstruktur menjadi variabel keluaran (output) yang terukur dan fungsional.`,
           analogiIlustrasi: 'Analogi Mesin Fungsional: Masukan (Input x) ---> [ PROSES SISTEM ] ---> Keluaran (Output y). Setiap elemen masukan tepat memiliki satu relasi keluaran yang terdefinisi.',
           pembahasan1: {
             judul: `1. Pemahaman Konseptual & Prinsip Inti ${materi}`,
-            uraian: `Pada bagian ini, peserta didik belajar mengidentifikasi unsur-unsur pembentuk, mengenali karakteristik relasi normal vs anomali, serta mengklasifikasikan komponen sesuai fungsinya menggunakan diagram, tabel, dan representasi nyata.`,
+            uraian: `Pada bagian ini, murid belajar mengidentifikasi unsur-unsur pembentuk, mengenali karakteristik relasi normal vs anomali, serta mengklasifikasikan komponen sesuai fungsinya menggunakan diagram, tabel, dan representasi nyata.`,
           },
           pembahasan2: {
             judul: `2. Pengukuran, Pembacaan Data, dan Troubleshooting Praktis`,

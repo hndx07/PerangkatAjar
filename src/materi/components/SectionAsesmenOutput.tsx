@@ -75,7 +75,7 @@ function doPost(e) {
 
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheetName = "${data.quizSettings.sheetName || 'Nilai_Siswa'}";
+    var sheetName = "${data.quizSettings.sheetName || 'Nilai_Murid'}";
     var sheet = ss.getSheetByName(sheetName);
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
@@ -86,7 +86,7 @@ function doPost(e) {
       sheet.appendRow([
         "Timestamp",
         "Kunci",
-        "Nama Siswa",
+        "Nama Murid",
         "Kelas",
         "Skor",
         "Lama Pengerjaan",
@@ -117,7 +117,7 @@ function doPost(e) {
         return ContentService.createTextOutput(JSON.stringify({
           ok: false,
           dup: true,
-          message: "Siswa dengan nama dan kelas ini sudah pernah mengirim tugas resmi. Nilai tidak dapat diubah lagi."
+          message: "Murid dengan nama dan kelas ini sudah pernah mengirim tugas resmi. Nilai tidak dapat diubah lagi."
         })).setMimeType(ContentService.MimeType.JSON);
       }
     }
@@ -354,7 +354,7 @@ function doPost(e) {
                       Format MCMA (Multiple Choice Multiple Answer)
                     </span>
                     <p className="text-[11px] text-stone-700 leading-relaxed">
-                      Siswa diberikan stimulus pertanyaan dan pilihan dengan elemen <strong>checkbox</strong> (<code className="text-blue-800 bg-blue-50 px-1 py-0.5 rounded">&lt;input type="checkbox"&gt;</code>). Terdapat lebih dari 1 opsi benar (misal memilih 2 dari 4, atau 3 dari 5 pilihan). Dilengkapi instruksi jelas jumlah opsi yang harus dicentang dan penilaian proporsional.
+                      Murid diberikan stimulus pertanyaan dan pilihan dengan elemen <strong>checkbox</strong> (<code className="text-blue-800 bg-blue-50 px-1 py-0.5 rounded">&lt;input type="checkbox"&gt;</code>). Terdapat lebih dari 1 opsi benar (misal memilih 2 dari 4, atau 3 dari 5 pilihan). Dilengkapi instruksi jelas jumlah opsi yang harus dicentang dan penilaian proporsional.
                     </p>
                   </div>
                 )}
@@ -414,7 +414,7 @@ function doPost(e) {
                       </button>
                     </div>
                     <p className="text-[11px] text-stone-700 leading-relaxed">
-                      Standar resmi AKM Asesmen Nasional. Siswa membaca stimulus lalu menentukan kategori (Benar/Salah atau Sesuai/Tidak Sesuai) untuk <strong>tepat 3 butir pernyataan</strong> menggunakan radio button per baris tabel.
+                      Standar resmi AKM Asesmen Nasional. Murid membaca stimulus lalu menentukan kategori (Benar/Salah atau Sesuai/Tidak Sesuai) untuk <strong>tepat 3 butir pernyataan</strong> menggunakan radio button per baris tabel.
                     </p>
                   </div>
                 )}
@@ -465,7 +465,7 @@ function doPost(e) {
                       type="text"
                       value={data.quizSettings.sheetName}
                       onChange={(e) => updateQuiz('sheetName', e.target.value)}
-                      placeholder="mis. Nilai_Siswa"
+                      placeholder="mis. Nilai_Murid"
                       className="w-full px-3 py-1.5 text-xs font-mono border-2 border-stone-900 rounded bg-[#FAF7F2]"
                     />
                   </div>
@@ -608,7 +608,7 @@ function doPost(e) {
             <div className="pt-2 border-t border-stone-300 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="block text-xs font-bold uppercase text-stone-800">
-                  Fitur Keamanan, Pembatasan Siswa & Pemantauan Integritas
+                  Fitur Keamanan, Pembatasan Murid & Pemantauan Integritas
                 </span>
                 <span className="text-[10px] font-mono bg-purple-100 text-purple-900 border border-purple-300 px-2 py-0.5 rounded font-bold">
                   Satu Kali Kirim + Mode Latihan + Log Integritas
@@ -626,7 +626,7 @@ function doPost(e) {
                   {
                     key: 'modeLatihanSetelahKirim' as const,
                     label: '2. Mode Latihan Pasca Kirim',
-                    desc: 'Reset jawaban, feedback hijau/merah, tombol ulangi & ganti siswa',
+                    desc: 'Reset jawaban, feedback hijau/merah, tombol ulangi & ganti murid',
                     highlight: true,
                   },
                   {
@@ -725,7 +725,7 @@ function doPost(e) {
                 </div>
               )}
 
-              {/* Detail Panduan Fitur Keamanan & Pembatasan Siswa */}
+              {/* Detail Panduan Fitur Keamanan & Pembatasan Murid */}
               <div className="p-3 bg-[#FAF7F2] border-2 border-stone-900 rounded-md text-xs space-y-2.5">
                 <div className="flex items-center gap-2 font-bold text-stone-900">
                   <ShieldAlert className="w-4 h-4 text-purple-700" />
@@ -758,7 +758,7 @@ function doPost(e) {
                       <li>Pencatat waktu dan pelacak keluar tab dihentikan.</li>
                       <li>Umpan balik instan: jawaban langsung ditandai <span className="text-emerald-700 font-bold">hijau (benar)</span> atau <span className="text-rose-700 font-bold">merah (salah)</span> beserta pembahasan ringkas.</li>
                       <li>Tersedia tombol <strong>"ULANGI LATIHAN"</strong> untuk mencoba kembali secara mandiri.</li>
-                      <li>Tersedia tombol <strong>"Mulai sebagai siswa baru"</strong> (dengan dialog konfirmasi) untuk perangkat HP/Lab yang dipakai bergantian antar siswa.</li>
+                      <li>Tersedia tombol <strong>"Mulai sebagai murid baru"</strong> (dengan dialog konfirmasi) untuk perangkat HP/Lab yang dipakai bergantian antar murid.</li>
                     </ul>
                   </div>
 
@@ -770,7 +770,7 @@ function doPost(e) {
                     </span>
                     <ul className="list-disc list-inside text-stone-700 space-y-1">
                       <li><strong>Waktu belajar:</strong> Waktu total dan per langkah (8 langkah), hanya dihitung saat tab aktif/terlihat (<code>document.hidden === false</code>); lonjakan selisih &gt; 3 detik diabaikan.</li>
-                      <li><strong>Keluar tab:</strong> Deteksi <code>visibilitychange</code>, catat frekuensi keluar, total durasi (detik), dan log detail maks 40 entri (<code>jam, langkah, detik</code>). Siswa diberi peringatan saat kembali ke tab.</li>
+                      <li><strong>Keluar tab:</strong> Deteksi <code>visibilitychange</code>, catat frekuensi keluar, total durasi (detik), dan log detail maks 40 entri (<code>jam, langkah, detik</code>). Murid diberi peringatan saat kembali ke tab.</li>
                       <li><strong>Layar penuh:</strong> Tombol fullscreen, catat berapa kali keluar layar penuh, serta cadangan overlay fixed untuk iPhone / iOS Safari.</li>
                     </ul>
                   </div>
@@ -875,7 +875,7 @@ function doPost(e) {
               <label className="block text-xs font-bold uppercase text-stone-800 mb-1">
                 Mode Kerja AI
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {[
                   {
                     val: 'rancangan dulu, tunggu persetujuan' as WorkModeType,

@@ -336,7 +336,7 @@ export interface ModulAjarData {
       pengayaan: string;
       remedial: string;
     };
-    // G. Refleksi Guru dan Peserta Didik
+    // G. Refleksi Guru dan Murid
     refleksiGuruDanPesertaDidik: {
       refleksiGuru: { no: number; aspek: string; refleksi: string }[];
       refleksiPesertaDidik: {
@@ -373,6 +373,8 @@ export interface ModulAjarData {
         embedCode?: string;
       }[];
       embedCodeRubrik?: string;
+      /** Gambar / thumbnail video yang diunggah manual, ditampilkan di bawah Lampiran 1-3. */
+      media?: LampiranMedia[];
       rekapNilaiSiswaContoh: {
         no: number;
         nama: string;
@@ -397,4 +399,17 @@ export interface GeneratedPerangkatAjar {
   atpList: AlurTujuanPembelajaranItem[];
   modulAjarList: ModulAjarData[];
   createdAt: string;
+}
+
+/** Gambar atau thumbnail video yang diunggah manual untuk Lampiran RPP. */
+export interface LampiranMedia {
+  id: string;
+  /** Lampiran tujuan: materi = Lampiran 1, lkpd = Lampiran 2, rubrik = Lampiran 3. */
+  target: 'materi' | 'lkpd' | 'rubrik';
+  jenis: 'gambar' | 'video';
+  /** Gambar yang sudah dikompres (data URL). Untuk video, ini adalah thumbnail. */
+  dataUrl: string;
+  keterangan: string;
+  /** Tautan video (hanya untuk jenis video); dicetak di bawah thumbnail. */
+  tautan?: string;
 }

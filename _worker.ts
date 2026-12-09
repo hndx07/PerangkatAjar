@@ -133,11 +133,11 @@ async function handleCurriculumAi(request: Request, env: Env): Promise<Response>
     return jsonResponse({ error: 'Parameter topik wajib diisi dan tidak boleh kosong.' }, 400);
   }
 
-  const audienceText = targetAudience || jenjang || 'Siswa Sekolah';
+  const audienceText = targetAudience || jenjang || 'Murid Sekolah';
   const pendekatanText = pendekatan || 'Kontekstual dan Interaktif';
 
   const systemInstruction = `Kamu adalah pakar kurikulum dan instruksional desain pendidikan Indonesia (Kurikulum Merdeka dan standar pembelajaran aktif modern).
-Tugasmu adalah menganalisis mata pelajaran, jenjang, dan topik yang diberikan oleh guru, lalu menghasilkan panduan rancangan pembelajaran yang aplikatif, runtut, dan kaya konteks lokal/kehidupan nyata siswa.
+Tugasmu adalah menganalisis mata pelajaran, jenjang, dan topik yang diberikan oleh guru, lalu menghasilkan panduan rancangan pembelajaran yang aplikatif, runtut, dan kaya konteks lokal/kehidupan nyata murid.
 Semua output wajib berbahasa Indonesia yang baik, lugas, profesional, dan langsung dapat dieksekusi di kelas.`;
 
   const userPrompt = `Rancang kerangka pembelajaran untuk:
@@ -145,7 +145,7 @@ Semua output wajib berbahasa Indonesia yang baik, lugas, profesional, dan langsu
 - Jenjang / Target Sasaran: ${audienceText}
 - Topik Pembelajaran: ${topik}
 - Estimasi Durasi: ${durasi || '2 x 45 menit'}
-- Karakteristik / Kebutuhan Siswa: ${kebutuhanKhusus || jumlahSiswa ? `${jumlahSiswa || ''} siswa. ${kebutuhanKhusus || ''}` : 'Reguler/heterogen'}
+- Karakteristik / Kebutuhan Murid: ${kebutuhanKhusus || jumlahSiswa ? `${jumlahSiswa || ''} murid. ${kebutuhanKhusus || ''}` : 'Reguler/heterogen'}
 - Pendekatan Utama: ${pendekatanText}
 
 Berikan respons terstruktur dalam format JSON dengan spesifikasi properti berikut:

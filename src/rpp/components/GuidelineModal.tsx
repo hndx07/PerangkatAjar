@@ -10,7 +10,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs no-print">
-      <div className="bg-[#FFFDF7] neo-box-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 relative">
+      <div className="bg-[#FFFDF7] neo-box-lg max-w-3xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 relative">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg bg-neutral-100 hover:bg-rose-100 border-2 border-black"
@@ -45,7 +45,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
                   1. Mindful Learning
                 </div>
                 <p className="text-[11px] text-neutral-700">
-                  Aktivitas yang mendorong keterlibatan kognitif dan emosional siswa secara penuh, memantik nalar kritis, kesadaran diri (mindfulness), dan fokus mendalam tanpa distraksi.
+                  Aktivitas yang mendorong keterlibatan kognitif dan emosional murid secara penuh, memantik nalar kritis, kesadaran diri (mindfulness), dan fokus mendalam tanpa distraksi.
                 </p>
               </div>
 
@@ -54,7 +54,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
                   2. Meaningful Learning
                 </div>
                 <p className="text-[11px] text-neutral-700">
-                  Mengaitkan konsep teori dengan konteks nyata di industri kejuruan dan kehidupan sehari-hari siswa di daerah Batang, sehingga materi memiliki signifikansi nyata.
+                  Mengaitkan konsep teori dengan konteks nyata di industri kejuruan dan kehidupan sehari-hari murid di daerah Batang, sehingga materi memiliki signifikansi nyata.
                 </p>
               </div>
 
@@ -83,7 +83,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
                 <strong>Panduan Pembelajaran dan Asesmen (PPA 2024):</strong> Prinsip perumusan Tujuan Pembelajaran (Kompetensi + Konten + Keterampilan Berpikir), asesmen formatif as & for learning, asesmen sumatif, serta Tangga Umpan Balik (Ladder of Feedback).
               </li>
               <li>
-                <strong>Panduan Asesmen Siswa dalam Layanan Bimbingan & Konseling:</strong> Identifikasi profil kebutuhan siswa (need assessment) awal secara komprehensif.
+                <strong>Panduan Asesmen Murid dalam Layanan Bimbingan & Konseling:</strong> Identifikasi profil kebutuhan murid (need assessment) awal secara komprehensif.
               </li>
               <li>
                 <strong>Format ATP & Modul Ajar Resmi:</strong> Standar format matriks beralur terintegrasi dengan identitas tetap <strong>SMK Muhammadiyah Bawang, Batang</strong>.

@@ -108,7 +108,7 @@ export const SectionVisualCatatan: React.FC<SectionVisualCatatanProps> = ({
                 {
                   id: 'Zoom & Pop Edukatif (Skala & Efek Timbul Dinamis)',
                   name: 'Zoom & Pop',
-                  desc: 'Scale-in elastis lembut untuk menarik atensi siswa',
+                  desc: 'Scale-in elastis lembut untuk menarik atensi murid',
                   badge: 'Ceria',
                 },
                 {
@@ -377,7 +377,7 @@ export const SectionVisualCatatan: React.FC<SectionVisualCatatanProps> = ({
             className="w-full px-3 py-2 text-sm border-2 border-stone-900 rounded bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 transition-all"
           />
           <p className="text-[11px] text-stone-500 mt-1.5">
-            🔥 Tips: Anda dapat menuliskan batasan spesifik, istilah kunci yang harus dipertahankan, atau panduan diferensiasi untuk siswa berkebutuhan khusus.
+            🔥 Tips: Anda dapat menuliskan batasan spesifik, istilah kunci yang harus dipertahankan, atau panduan diferensiasi untuk murid berkebutuhan khusus.
           </p>
         </div>
       </div>

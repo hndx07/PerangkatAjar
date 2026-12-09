@@ -84,7 +84,7 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
     const newRow: ExcelRawRow = {
       no: rawRows.length + 1,
       elemen: 'Elemen Pembelajaran Baru',
-      capaianPembelajaran: 'Pada akhir fase, peserta didik mampu memahami, menganalisis, dan mempraktikkan...',
+      capaianPembelajaran: 'Pada akhir fase, murid mampu memahami, menganalisis, dan mempraktikkan...',
       materi: 'Topik Bahasan Baru',
       jp: 12,
       fase: 'F',
@@ -118,7 +118,7 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
     const newRppRow: ExcelRppRawRow = {
       no: newNo,
       elemen: `Elemen Pembelajaran Unit ${newNo}`,
-      capaianPembelajaran: 'Pada akhir fase, peserta didik mampu memahami dan menerapkan kompetensi dasar secara profesional.',
+      capaianPembelajaran: 'Pada akhir fase, murid mampu memahami dan menerapkan kompetensi dasar secara profesional.',
       tujuanPembelajaran: `1. Menganalisis konsep dasar materi unit ${newNo}.\n2. Mempraktikkan prosedur kerja sesuai standar operasional industri.`,
       alurPembelajaran: 'Tahap 1: Pengamatan & orientasi masalah, Tahap 2: Diskusi kelompok, Tahap 3: Praktik unjuk kerja, Tahap 4: Refleksi 3-2-1.',
       materi: `Materi Pokok Unit ${newNo}`,
@@ -745,7 +745,7 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
                               rows={4}
                               value={rpp.sintaksPendahuluan || ''}
                               onChange={(e) => handleUpdateRppRow(i, 'sintaksPendahuluan', e.target.value)}
-                              placeholder={'1. Guru membuka pelajaran dengan salam, doa, dan menyapa murid.\n2. Guru memeriksa kehadiran siswa.\n3. Apersepsi dengan pertanyaan pemantik...'}
+                              placeholder={'1. Guru membuka pelajaran dengan salam, doa, dan menyapa murid.\n2. Guru memeriksa kehadiran murid.\n3. Apersepsi dengan pertanyaan pemantik...'}
                               className="w-full px-2 py-1 border border-neutral-300 rounded text-[11px]"
                             />
                           </div>

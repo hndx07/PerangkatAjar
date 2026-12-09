@@ -244,7 +244,7 @@ export const CURRICULUM_JSON_SCHEMA = {
     },
     kemampuanAwal: {
       type: 'string',
-      description: 'Prasyarat dasar yang sudah dimiliki siswa',
+      description: 'Prasyarat dasar yang sudah dimiliki murid',
     },
     pendekatan: {
       type: 'string',
@@ -252,7 +252,7 @@ export const CURRICULUM_JSON_SCHEMA = {
     },
     karakterSiswa: {
       type: 'string',
-      description: 'Karakteristik dan tantangan siswa di jenjang ini',
+      description: 'Karakteristik dan tantangan murid di jenjang ini',
     },
     konteksDekat: {
       type: 'string',

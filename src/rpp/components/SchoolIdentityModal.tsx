@@ -191,7 +191,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs no-print">
-      <div className="bg-[#FFFDF7] neo-box-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-[#FFFDF7] neo-box-lg max-w-2xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 relative animate-in fade-in zoom-in-95 duration-150">
         <button
           type="button"
           onClick={onClose}

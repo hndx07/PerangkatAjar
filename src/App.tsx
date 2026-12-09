@@ -5,6 +5,7 @@ import { Stepper } from './workflow/Stepper';
 import { AtpStep } from './workflow/steps/AtpStep';
 import { MateriStep } from './workflow/steps/MateriStep';
 import { RppStep } from './workflow/steps/RppStep';
+import { CetakStep } from './workflow/steps/CetakStep';
 import { SchoolIdentityModal } from './rpp/components/SchoolIdentityModal';
 import { GuidelineModal } from './rpp/components/GuidelineModal';
 import { AiRefineModal } from './rpp/components/AiRefineModal';
@@ -14,7 +15,7 @@ import { AppFooter } from './workflow/AppFooter';
 import { DonasiPage } from './workflow/DonasiPage';
 
 /**
- * Perangkat Ajar Terpadu — satu aplikasi dengan alur ATP → Materi → RPP.
+ * Perangkat Ajar Terpadu — satu aplikasi dengan alur ATP → Materi → RPP → Cetak.
  * Seluruh state hidup di useWorkspace; tiap langkah hanya menampilkan dan mengubahnya.
  */
 export default function App() {
@@ -42,15 +43,15 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF7] text-neutral-900 flex flex-col font-sans">
+    <div className="rt-skin min-h-screen bg-[#fcfbfa] text-neutral-900 flex flex-col">
       {/* Notifikasi */}
       {ws.notification && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[60] max-w-[min(28rem,calc(100vw-3rem))] bg-neutral-900 text-white border-2 border-black px-4 py-2.5 rounded-xl shadow-[4px_4px_0px_#000] text-xs font-bold flex items-center gap-2 no-print"
+          className="fixed top-20 right-4 z-[60] max-w-[min(28rem,calc(100vw-2rem))] bg-[#080B14] text-white border border-[#2c2c32] px-4 py-3 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,.25)] text-xs font-medium flex items-center gap-2 no-print"
         >
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+          <Check className="w-4 h-4 text-[#38BDF8] shrink-0" />
           <span>{ws.notification}</span>
         </div>
       )}
@@ -64,6 +65,7 @@ export default function App() {
           {ws.step === 'atp' && <AtpStep ws={ws} />}
           {ws.step === 'materi' && <MateriStep ws={ws} />}
           {ws.step === 'rpp' && <RppStep ws={ws} />}
+          {ws.step === 'cetak' && <CetakStep ws={ws} />}
         </>
       )}
 

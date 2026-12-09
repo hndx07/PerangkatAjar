@@ -103,7 +103,7 @@ B. ISI PER KOLOM (header → isi)
 - Lingkup Materi Pokok: topik dan sub-topik.
 - Alokasi Waktu (JP): angka saja. Fase: huruf. Kelas: angka Romawi. Semester: "1 (Ganjil)" atau "2 (Genap)".
 - Lintas Disiplin Ilmu: kaitan dengan program keahlian / mapel lain.
-- Kesiapan Peserta Didik: minat dan gaya belajar sebagai perkiraan, tanpa persentase karangan.
+- Kesiapan Murid: minat dan gaya belajar sebagai perkiraan, tanpa persentase karangan.
 - Karakteristik Materi: konseptual / prosedural / aplikatif.
 - Dimensi Profil Lulusan: 3–4 dimensi dari 8 ini: Keimanan dan Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi.
 - Metode & Model: sesuai Bagian 1 (tulis pendekatan belajar lalu metode / model belajar), atau pilih yang paling cocok.
@@ -197,7 +197,7 @@ E. PEMERIKSAAN & SERAH TERIMA
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs no-print">
-      <div className="bg-[#FFFDF7] neo-box-lg max-w-5xl w-full h-[92vh] flex flex-col relative animate-in fade-in zoom-in-95 duration-150 border-[3px] border-black shadow-[8px_8px_0px_#000]">
+      <div className="bg-[#FFFDF7] neo-box-lg max-w-5xl w-full h-[92dvh] flex flex-col relative animate-in fade-in zoom-in-95 duration-150 border-[3px] border-black shadow-[8px_8px_0px_#000]">
         
         {/* Top Header */}
         <div className="p-4 border-b-2 border-black bg-emerald-200/80 flex items-center justify-between shrink-0">
@@ -451,7 +451,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div>
                     <label htmlFor="pr-fase" className="font-bold text-neutral-700 block mb-0.5 text-[11px]">Fase</label>
                     <input id="pr-fase" type="text" value={selectedFase} onChange={(e) => setSelectedFase(e.target.value)} className="w-full px-2 py-1.5 border border-black rounded-lg text-xs bg-white text-center font-bold" />
@@ -697,7 +697,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                       </tr>
                       <tr className="bg-neutral-50/50">
                         <td className="p-2 border-r border-neutral-300 text-center font-bold">12-14</td>
-                        <td className="p-2 border-r border-neutral-300 font-mono font-bold">Kesiapan Peserta Didik, Karakteristik Materi, Dimensi Profil Lulusan</td>
+                        <td className="p-2 border-r border-neutral-300 font-mono font-bold">Kesiapan Murid, Karakteristik Materi, Dimensi Profil Lulusan</td>
                         <td className="p-2">Minat &amp; gaya belajar sebagai perkiraan (tanpa persentase), sifat materi konseptual/prosedural/aplikatif, dan 3–4 dari 8 Dimensi Profil Lulusan</td>
                       </tr>
                       <tr>

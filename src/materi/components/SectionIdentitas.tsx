@@ -226,7 +226,7 @@ export const SectionIdentitas: React.FC<SectionIdentitasProps> = ({
 
             <div>
               <label className="block text-xs font-bold uppercase text-stone-800 mb-1">
-                Bahasa Instruksi Siswa
+                Bahasa Instruksi Murid
               </label>
               <input
                 type="text"
@@ -296,7 +296,7 @@ export const SectionIdentitas: React.FC<SectionIdentitasProps> = ({
               rows={2}
               value={data.indikatorBerhasil}
               onChange={(e) => onChange('indikatorBerhasil', e.target.value)}
-              placeholder="mis. 1) Siswa mampu membedakan jenis..., 2) Menganalisis..., 3) Merancang..."
+              placeholder="mis. 1) Murid mampu membedakan jenis..., 2) Menganalisis..., 3) Merancang..."
               className="w-full px-3 py-2 text-sm border-2 border-stone-900 rounded bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900 transition-all"
             />
           </div>
@@ -338,7 +338,7 @@ export const SectionIdentitas: React.FC<SectionIdentitasProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase text-stone-800 mb-1">
-                Pengetahuan Awal Siswa (Prasyarat)
+                Pengetahuan Awal Murid (Prasyarat)
               </label>
               <input
                 type="text"

@@ -1,10 +1,10 @@
 import type { PromptFormData } from '../materi/types';
 import type { AlurTujuanPembelajaranItem, ModulAjarData } from '../rpp/types';
 
-/** Tiga langkah alur kerja terpadu. */
-export type WorkflowStep = 'atp' | 'materi' | 'rpp';
+/** Empat langkah alur kerja: ATP → Materi → RPP & Lampiran → Preview & Cetak. */
+export type WorkflowStep = 'atp' | 'materi' | 'rpp' | 'cetak';
 
-export const WORKFLOW_STEPS: WorkflowStep[] = ['atp', 'materi', 'rpp'];
+export const WORKFLOW_STEPS: WorkflowStep[] = ['atp', 'materi', 'rpp', 'cetak'];
 
 /** Isian form generator prompt untuk satu unit materi. */
 export interface MateriUnitState {

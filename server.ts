@@ -96,10 +96,10 @@ Hasil harus berupa objek JSON murni yang sesuai dengan skema yang ditentukan.`;
 Balas hanya dengan satu objek JSON. Pastikan:
 1. tujuanPembelajaran: rumusan CP & TP operasional selaras Kurikulum Merdeka
 2. indikatorBelajar: 3-4 indikator ketercapaian tujuan pembelajaran (IKTP) konkret
-3. kemampuanAwal: prasyarat atau pemahaman dasar siswa
+3. kemampuanAwal: prasyarat atau pemahaman dasar murid
 4. pendekatan: pendekatan yang cocok (misalnya Deep Learning (mindful, meaningful, joyful) / PBL / PjBL / Inkuiri Terbimbing)
-5. karakterSiswa: karakter umum siswa di jenjang ini beserta tantangan belajar yang khas
-6. konteksDekat: konteks dunia nyata, lingkungan lokal siswa, atau analogi konkret yang sangat relevan
+5. karakterSiswa: karakter umum murid di jenjang ini beserta tantangan belajar yang khas
+6. konteksDekat: konteks dunia nyata, lingkungan lokal murid, atau analogi konkret yang sangat relevan
 7. alurMateri: array 8 langkah alur pembelajaran berurutan:
    - Pembuka + pertanyaan pemantik
    - Tujuan & alur belajar

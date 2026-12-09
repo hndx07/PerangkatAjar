@@ -32,7 +32,7 @@ export const PromptPreviewPanel: React.FC<PromptPreviewPanelProps> = ({
     <div
       className={`border-2 border-stone-900 bg-white rounded-lg neo-shadow flex flex-col transition-all ${
         isFullscreen
-          ? 'fixed inset-4 z-50 shadow-2xl bg-white overflow-hidden max-h-[92vh]'
+          ? 'fixed inset-4 z-50 shadow-2xl bg-white overflow-hidden max-h-[92dvh]'
           : 'sticky top-20 max-h-[calc(100vh-6rem)]'
       }`}
     >

@@ -181,7 +181,7 @@ export const AutofillModal: React.FC<AutofillModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-xs">
-      <div className="w-full max-w-lg border-2 border-stone-900 bg-white rounded-lg neo-shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto border-2 border-stone-900 bg-white rounded-lg neo-shadow-lg animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="border-b-2 border-stone-900 bg-[#E9D5FF] px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">

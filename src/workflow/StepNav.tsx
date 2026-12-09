@@ -9,35 +9,28 @@ interface StepNavProps {
   nextLabel?: string;
   onNext?: () => void;
   nextDisabled?: boolean;
+  /** Ikon tombol utama; bawaan panah. Dipakai langkah terakhir (mis. ikon printer). */
+  nextIcon?: React.ReactNode;
 }
 
 /**
- * Bilah navigasi bawah yang selalu terlihat: satu-satunya tombol Kembali / Lanjut per langkah,
- * sehingga guru tidak perlu menggulir halaman panjang untuk menemukan langkah berikutnya.
+ * Bilah bawah yang selalu terlihat: satu tombol Kembali dan satu tombol utama per langkah.
+ * Tidak ada tombol lain yang memiliki fungsi serupa di halaman.
  */
-export const StepNav: React.FC<StepNavProps> = ({ hint, backLabel, onBack, nextLabel, onNext, nextDisabled }) => (
-  <div className="sticky bottom-0 z-40 bg-[#FFFDF7] border-t-[3px] border-black shadow-[0_-3px_0_0_#000] no-print">
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center gap-2 sm:gap-3">
+export const StepNav: React.FC<StepNavProps> = ({ hint, backLabel, onBack, nextLabel, onNext, nextDisabled, nextIcon }) => (
+  <div className="sticky bottom-0 z-40 px-3 sm:px-4 pb-3 pt-6 pointer-events-none no-print">
+    <div className="rt-bottom max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center gap-2 sm:gap-3 pointer-events-auto">
       {onBack && backLabel && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="neo-btn px-3 sm:px-4 py-2 bg-white hover:bg-neutral-100 text-black rounded-xl text-xs sm:text-sm font-black flex items-center gap-2"
-        >
+        <button type="button" onClick={onBack} className="rt-btn">
           <ArrowLeft className="w-4 h-4" />
           {backLabel}
         </button>
       )}
-      <p className="flex-1 min-w-[10rem] text-[11px] sm:text-xs font-bold text-neutral-700 leading-snug">{hint}</p>
+      <p className="flex-1 min-w-[10rem] text-xs text-neutral-600 leading-snug">{hint}</p>
       {onNext && nextLabel && (
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={nextDisabled}
-          className="neo-btn ml-auto px-4 sm:px-5 py-2 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed text-amber-300 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2"
-        >
+        <button type="button" onClick={onNext} disabled={nextDisabled} className="rt-btn rt-btn-primary ml-auto">
           {nextLabel}
-          <ArrowRight className="w-4 h-4" />
+          {nextIcon ?? <ArrowRight className="w-4 h-4" />}
         </button>
       )}
     </div>

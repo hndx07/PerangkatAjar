@@ -3,12 +3,16 @@ import {
   SchoolIdentity,
   AlurTujuanPembelajaranItem,
   ModulAjarData,
+  LampiranMedia,
 } from '../types';
 import { CheckCircle2, CheckSquare, Square, Printer, Info, Edit3, Code2, ExternalLink, Table, Layers } from 'lucide-react';
 import { ReadableColumnPoints } from './ReadableColumnPoints';
 import { FormattedInstruction } from './FormattedInstruction';
 import { getLangkahKegiatanAwal } from '../utils/kegiatanAwal';
 import { DEFAULT_SCHOOL_LOGO_URL, DEFAULT_WATERMARK_URL } from '../utils/logo';
+
+/** Jumlah baris kosong pada tabel rekap Lampiran 4 (diisi tangan setelah dicetak). */
+const JUMLAH_BARIS_REKAP = 30;
 
 export interface PrintableDocumentProps {
   identity: SchoolIdentity;
@@ -245,6 +249,45 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
     );
   };
 
+  // Gambar / thumbnail video unggahan manual (Lampiran 1-3)
+  const renderMediaGrid = (items: LampiranMedia[] | undefined, target: LampiranMedia['target']) => {
+    const list = (items || []).filter((m) => m.target === target && m.dataUrl);
+    if (list.length === 0) return null;
+    return (
+      <div className="grid grid-cols-2 gap-3 pt-1">
+        {list.map((m) => (
+          <figure key={m.id} className="border border-black p-1.5 bg-white page-break-inside-avoid m-0">
+            <div className="relative bg-neutral-50">
+              <img src={m.dataUrl} alt={m.keterangan || 'Lampiran media'} className="w-full max-h-64 object-contain" />
+              {m.jenis === 'video' && (
+                <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                  <span className="w-12 h-12 rounded-full bg-black/70 text-white flex items-center justify-center text-lg pl-1">
+                    ▶
+                  </span>
+                </span>
+              )}
+            </div>
+            {(m.keterangan || (m.jenis === 'video' && m.tautan)) && (
+              <figcaption className="pt-1 text-[10px] leading-snug">
+                {m.keterangan && <div className="font-semibold text-neutral-900">{m.keterangan}</div>}
+                {m.jenis === 'video' && m.tautan && (
+                  <a
+                    href={m.tautan}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-blue-700 underline break-all"
+                  >
+                    {m.tautan}
+                  </a>
+                )}
+              </figcaption>
+            )}
+          </figure>
+        ))}
+      </div>
+    );
+  };
+
   // Render Full Lampiran Section (Used under Lembar Pengesahan and for standalone Lampiran tab)
   const renderLampiranContent = (modul: ModulAjarData, index: number) => {
     const lampiran = modul.rppFormat.lampiran;
@@ -261,19 +304,6 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           <p className="text-xs text-neutral-600">
             Unit {index + 1}: {modul.judulMateri}{satuanPendidikan ? ` · ${satuanPendidikan}` : ''}
           </p>
-
-          {/* Screen quick edit trigger for Lampiran */}
-          {onOpenRppEditor && (
-            <div className="mt-2 flex justify-center no-print">
-              <button
-                onClick={() => onOpenRppEditor('lampiran')}
-                className="neo-btn px-3 py-1 bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black rounded-lg border border-black flex items-center gap-1 shadow-[2px_2px_0px_#000]"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>✏️ Input Kode Embed LKPD / Materi / Rubrik</span>
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Lampiran 1: Materi Pembelajaran (Diletakkan di atas LKPD sesuai instruksi) */}
@@ -307,13 +337,14 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               </a>
             ) : (
               <span className="text-neutral-500 italic text-[11px] block">
-                (Tautan materi pembelajaran belum diisi. Tambahkan tautan melalui Editor RPP)
+                (Tautan materi pembelajaran belum diisi. Tambahkan tautan di Langkah 2: Materi)
               </span>
             )}
           </div>
 
           {/* Kolom Input Kode Script HTML / Embed Materi */}
           {renderEmbedBox(lampiran.bahanBacaan.embedCode, 'Media & Materi Pembelajaran (Kode Script / Embed HTML)')}
+          {renderMediaGrid(lampiran.media, 'materi')}
         </div>
 
         {/* Lampiran 2: LKPD (Semua teks isi dihapus kecuali judul header, kolom tautan & embed) */}
@@ -322,7 +353,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
             <div>
               <span className="text-[10px] font-mono text-neutral-500 font-bold">Lampiran 2</span>
               <h5 className="font-bold text-xs uppercase text-neutral-900">
-                LKPD (Lembar Kerja Peserta Didik): {lampiran.lkpd.judul}
+                LKPD (Lembar Kerja Murid): {lampiran.lkpd.judul}
               </h5>
             </div>
             <span className="text-[10px] font-mono bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded border border-emerald-300">
@@ -347,13 +378,14 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               </a>
             ) : (
               <span className="text-neutral-500 italic text-[11px] block">
-                (Tautan LKPD belum diisi. Tambahkan tautan melalui Editor RPP)
+                (Tautan LKPD belum diisi. Tambahkan tautan di Langkah 2: Materi)
               </span>
             )}
           </div>
 
           {/* Dibawahnya Kolom Kode Embed LKPD */}
           {renderEmbedBox(lampiran.lkpd.embedCode, 'LKPD Digital Interaktif (Embed HTML)')}
+          {renderMediaGrid(lampiran.media, 'lkpd')}
         </div>
 
         {/* Lampiran 3: Rubrik Observasi Formatif */}
@@ -361,7 +393,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           <div className="border-b border-black pb-1">
             <span className="text-[10px] font-mono text-neutral-500 font-bold">Lampiran 3</span>
             <h5 className="font-bold text-xs uppercase text-neutral-900">
-              Rubrik Penilaian Formatif Observasi Aktivitas Siswa di Kelompok
+              Rubrik Penilaian Formatif Observasi Aktivitas Murid di Kelompok
             </h5>
           </div>
           <div className="border border-black overflow-hidden rpp-table-wrap">
@@ -401,18 +433,19 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
           {/* Embed code rendering for Rubrik */}
           {renderEmbedBox(lampiran.embedCodeRubrik || lampiran.rubrikObservasiKelompok?.[0]?.embedCode, 'Rubrik & Kuis Penilaian')}
+          {renderMediaGrid(lampiran.media, 'rubrik')}
         </div>
 
-        {/* Lampiran 4: Instrumen Rekapitulasi Observasi Nilai Siswa (27 Siswa) - Perfect in Landscape F4 */}
-        <div className="border border-black p-4 bg-white space-y-3 text-xs page-break-inside-avoid">
+        {/* Lampiran 4: Instrumen rekapitulasi nilai (tabel kosong, diisi tangan setelah dicetak) */}
+        <div className="border border-black p-4 bg-white space-y-3 text-xs">
           <div className="border-b border-black pb-1 flex items-center justify-between">
             <div>
               <span className="text-[10px] font-mono text-neutral-500 font-bold">Lampiran 4</span>
               <h5 className="font-bold text-xs uppercase text-neutral-900">
-                Instrumen Penilaian Formatif Observasi Aktivitas Siswa di Kelompok (Rekapitulasi 27 Siswa)
+                Instrumen Penilaian Formatif Observasi Aktivitas Murid di Kelompok (Rekapitulasi Nilai Murid)
               </h5>
             </div>
-            <span className="text-[10px] font-mono text-emerald-800 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
+            <span className="text-[10px] font-mono text-neutral-700 font-bold bg-neutral-50 px-2 py-0.5 rounded border border-neutral-400">
               Format F4 Landscape (330mm)
             </span>
           </div>
@@ -421,7 +454,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               <thead>
                 <tr className="bg-neutral-100 border-b border-black font-bold">
                   <th className="p-1 border-r border-black w-8">No</th>
-                  <th className="p-1 border-r border-black text-left w-64">Nama Siswa</th>
+                  <th className="p-1 border-r border-black text-left w-64">Nama Murid</th>
                   <th className="p-1 border-r border-black w-14">Keaktifan (1-4)</th>
                   <th className="p-1 border-r border-black w-14">Kerjasama (1-4)</th>
                   <th className="p-1 border-r border-black w-14">Tanggung Jawab (1-4)</th>
@@ -431,18 +464,18 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                   <th className="p-1 w-14">Nilai Akhir</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200">
-                {lampiran.rekapNilaiSiswaContoh.map((mhs) => (
-                  <tr key={mhs.no} className={mhs.no % 2 === 0 ? 'bg-neutral-50/50' : 'bg-white'}>
-                    <td className="p-1 border-r border-neutral-300 font-bold">{mhs.no}</td>
-                    <td className="p-1 border-r border-neutral-300 text-left font-medium">{mhs.nama}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono">{mhs.keaktifan}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono">{mhs.kerjasama}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono">{mhs.tanggungJawab}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono">{mhs.disiplin}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono">{mhs.ketuntasan}</td>
-                    <td className="p-1 border-r border-neutral-300 font-mono font-bold text-amber-900">{mhs.totalSkor}</td>
-                    <td className="p-1 font-mono font-bold text-emerald-900">{mhs.nilaiAkhir}</td>
+              <tbody className="divide-y divide-neutral-300">
+                {Array.from({ length: JUMLAH_BARIS_REKAP }, (_, i) => (
+                  <tr key={i} className="h-6">
+                    <td className="p-1 border-r border-neutral-300 font-bold">{i + 1}</td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1 border-r border-neutral-300"></td>
+                    <td className="p-1"></td>
                   </tr>
                 ))}
               </tbody>
@@ -572,7 +605,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                 <tbody>
                   <tr className="border-b border-black">
                     <td className="w-56 p-2.5 font-bold align-top bg-neutral-50/70 border-r border-black">
-                      a. Identifikasi Kesiapan Peserta Didik
+                      a. Identifikasi Kesiapan Murid
                     </td>
                     <td className="p-2.5 text-neutral-800 space-y-1.5">
                       <div className="grid grid-cols-[170px_16px_1fr] items-start">
@@ -694,7 +727,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                       c. Tujuan Pembelajaran
                     </td>
                     <td className="p-2.5 text-neutral-800">
-                      <p className="font-semibold mb-1.5 text-neutral-900">Peserta didik mampu:</p>
+                      <p className="font-semibold mb-1.5 text-neutral-900">Murid mampu:</p>
                       <ReadableColumnPoints
                         content={desain.tujuanPembelajaran}
                         badgeColor="amber"
@@ -1119,7 +1152,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                     <span className="text-neutral-900 pl-1">{asesmen.asesmenSumatifDetail.sikapSpiritual.instrumen}</span>
                   </div>
                   <div className="grid grid-cols-[130px_16px_1fr] items-start">
-                    <span className="font-semibold text-neutral-700">Nama Siswa</span>
+                    <span className="font-semibold text-neutral-700">Nama Murid</span>
                     <span className="font-bold text-center">:</span>
                     <span className="text-neutral-400 pl-1">........................................</span>
                   </div>
@@ -1165,7 +1198,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                     <span className="text-neutral-900 pl-1">{asesmen.asesmenSumatifDetail.sikapSosial.instrumen}</span>
                   </div>
                   <div className="grid grid-cols-[130px_16px_1fr] items-start">
-                    <span className="font-semibold text-neutral-700">Nama Siswa</span>
+                    <span className="font-semibold text-neutral-700">Nama Murid</span>
                     <span className="font-bold text-center">:</span>
                     <span className="text-neutral-400 pl-1">........................................</span>
                   </div>
@@ -1251,11 +1284,11 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
           </div>
         </div>
 
-        {/* G. REFLEKSI GURU DAN PESERTA DIDIK */}
+        {/* G. REFLEKSI GURU DAN MURID */}
         <div className="space-y-3">
           <h4 className="font-black text-xs uppercase text-neutral-900 flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-black inline-block"></span>
-            <span>G. Refleksi Guru dan Peserta Didik</span>
+            <span>G. Refleksi Guru dan Murid</span>
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -1284,7 +1317,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
             </div>
 
             <div className="border border-black p-3 bg-white space-y-2">
-              <h5 className="font-bold text-neutral-900">2. Refleksi Peserta Didik (Angket Pemahaman)</h5>
+              <h5 className="font-bold text-neutral-900">2. Refleksi Murid (Angket Pemahaman)</h5>
               <div className="border border-black overflow-hidden rpp-table-wrap">
                 <table className="w-full text-xs border-collapse text-center">
                   <thead>
@@ -1325,7 +1358,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   };
 
   return (
-    <div className="relative bg-white neo-box-lg p-4 sm:p-8 md:p-10 mx-auto max-w-7xl shadow-[6px_6px_0px_#000] border-[3px] border-black print-container overflow-hidden">
+    <div className="rt-paper relative bg-white rounded-xl p-4 sm:p-8 md:p-10 mx-auto max-w-7xl border border-[#e5e0da] shadow-[0_6px_24px_rgba(0,0,0,0.05)] print-container overflow-hidden">
       {/* Background Watermark (with configurable opacity) */}
       <div
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
