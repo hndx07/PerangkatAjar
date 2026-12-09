@@ -503,7 +503,7 @@ export function useWorkspace() {
   // Awal pemakaian: pakai data bawaan SMK Muhammadiyah Bawang (identitas + logo), atau isi sendiri
   const handleUsePresetSekolah = () => {
     setIdentity((prev) => terapkanPresetSekolah(prev));
-    showNotification('Identitas SMK Muhammadiyah Bawang dan logonya dipakai. Lengkapi nama guru dan mapel di Identitas.');
+    showNotification('Data identitas bawaan dan logonya dipakai. Lengkapi nama guru dan mapel di Identitas.');
   };
 
   // Table & Syntax Editor Handlers

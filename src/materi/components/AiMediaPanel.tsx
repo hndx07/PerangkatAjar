@@ -112,7 +112,7 @@ export const AiMediaPanel: React.FC<AiMediaPanelProps> = ({ title, keywordPlaceh
         <Info className="w-3.5 h-3.5 text-emerald-800 shrink-0 mt-0.5" />
         <span>
           Prompt akan meminta AI mencari media yang sesuai topik lalu menyematkannya sebagai kode embed HTML. AI harus
-          punya akses pencarian web (mis. Gemini, ChatGPT, atau Claude dengan fitur search). Tanpa akses itu, AI diminta
+          punya akses pencarian web (di Claude ai, aktifkan fitur pencarian web). Tanpa akses itu, AI diminta
           menulis placeholder dan kata kunci, bukan mengarang tautan. Cek video dan gambar sebelum dipakai di kelas.
         </span>
       </div>

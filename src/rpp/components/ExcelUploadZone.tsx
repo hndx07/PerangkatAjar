@@ -223,12 +223,17 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
               {hasData ? 'Unduh Excel (data Anda)' : 'Unduh Template Excel'}
             </button>
             {onOpenExcelGuideModal && (
-              <button type="button" onClick={onOpenExcelGuideModal} className="rt-btn rt-btn-sm" title="Alur pengisian dan prompt AI">
+              <button type="button" onClick={onOpenExcelGuideModal} className="rt-btn rt-btn-sm" title="Alur pengisian dan prompt untuk Claude ai">
                 <Sparkles className="w-3.5 h-3.5 text-[#0369A1]" />
-                Panduan & prompt AI
+                Panduan & prompt Claude ai
               </button>
             )}
           </div>
+          <p className="text-[11px] text-neutral-700 leading-snug bg-white/70 border border-[#e5e0da] rounded-lg px-2.5 py-2">
+            <strong>Cara mengisi:</strong> template bisa diisi manual di Excel, atau dimasukkan ke{' '}
+            <strong>Claude ai</strong> (claude.ai) bersama prompt dari tombol “Panduan & prompt Claude ai”. Setelah
+            terisi, unggah kembali file .xlsx di sini.
+          </p>
         </div>
       </div>
 

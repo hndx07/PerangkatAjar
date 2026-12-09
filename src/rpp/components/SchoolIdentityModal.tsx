@@ -3,7 +3,7 @@ import { X, Check, School, User, Calendar, UploadCloud, Link2, Trash2, ImageOff 
 import { SchoolIdentity } from '../types';
 import { extractLogoSource, fileToLogoDataUrl } from '../utils/logo';
 import { FASE_LABEL, JENJANG_LIST, faseDariKelas, getJenjang, kelasUntuk, type Jenjang } from '../utils/jenjang';
-import { LOGO_SMK_MUH_BAWANG, PRESET_SMK_MUH_BAWANG, terapkanPresetSekolah } from '../utils/presetSekolah';
+import { LOGO_SMK_MUH_BAWANG, terapkanPresetSekolah } from '../utils/presetSekolah';
 
 interface SchoolIdentityModalProps {
   isOpen: boolean;
@@ -270,7 +270,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
               className="w-10 h-10 object-contain shrink-0"
             />
             <div className="flex-1 min-w-[12rem] text-[11px] text-neutral-700 leading-snug">
-              <strong className="block text-xs text-neutral-900">Data bawaan: {PRESET_SMK_MUH_BAWANG.schoolName}</strong>
+              <strong className="block text-xs text-neutral-900">Data bawaan</strong>
               Mengisi nama sekolah, wilayah, kop, dan logo sekaligus. Guru dari sekolah lain cukup mengisi kolom di bawah.
             </div>
             <button
@@ -325,7 +325,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
                 ) : mode === 'bawaan' ? (
                   'Tanpa logo. Kop surat dan watermark dicetak tanpa gambar.'
                 ) : mode === 'preset' ? (
-                  'Logo SMK Muhammadiyah Bawang (bawaan aplikasi).'
+                  'Logo bawaan aplikasi.'
                 ) : mode === 'unggah' ? (
                   'Logo unggahan Anda. Tersimpan di peramban ini (localStorage) dan tidak dikirim ke server.'
                 ) : (
@@ -336,7 +336,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {modeBtn('bawaan', 'Tanpa logo', <ImageOff className="w-3.5 h-3.5" />)}
-              {modeBtn('preset', 'Logo SMK Muh. Bawang', <School className="w-3.5 h-3.5" />)}
+              {modeBtn('preset', 'Logo bawaan', <School className="w-3.5 h-3.5" />)}
               {modeBtn('unggah', 'Unggah', <UploadCloud className="w-3.5 h-3.5" />)}
               {modeBtn('url', 'URL / Embed', <Link2 className="w-3.5 h-3.5" />)}
             </div>

@@ -51,7 +51,7 @@ export const ExcelGuideAndAiPromptModal: React.FC<ExcelGuideAndAiPromptModalProp
     }, 2500);
   };
 
-  /** Isian kosong tampil sebagai "[ ]" agar bisa diisi langsung di chat AI. */
+  /** Isian kosong tampil sebagai "[ ]" agar bisa diisi langsung di chat Claude ai. */
   const isi = (v: string): string => (v.trim() ? v.trim() : ' ');
   const faseKelasSemester = [selectedFase, selectedKelas, selectedSemester].some((v) => v.trim())
     ? [selectedFase, selectedKelas, selectedSemester].map((v) => v.trim() || '…').join(' • ')
@@ -151,7 +151,7 @@ E. PEMERIKSAAN & SERAH TERIMA
             </div>
             <div>
               <h3 className="font-display font-black text-lg sm:text-xl text-neutral-900 leading-tight">
-                Panduan Skema Excel & Generator Prompt AI (Siap Upload)
+                Panduan Skema Excel & Generator Prompt untuk Claude ai
               </h3>
               <p className="text-xs text-neutral-700">
                 Alur Resmi Penyiapan Dokumen: <strong>Lampiran CP ➔ Matriks ATP ➔ Modul RPP Deep Learning (.xlsx)</strong>
@@ -191,7 +191,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                   : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'
               }`}
             >
-              2. Generator Prompt AI (Salin ke Gemini/ChatGPT)
+              2. Generator Prompt (Salin ke Claude ai)
             </button>
             <button
               onClick={() => setActiveTab('skema')}
@@ -245,8 +245,8 @@ E. PEMERIKSAAN & SERAH TERIMA
                 </p>
                 <ol className="list-decimal pl-4 space-y-1 text-[11px] text-neutral-700 p-3 bg-emerald-50 border border-emerald-300 rounded-xl">
                   <li>Buka tab <strong>"2. Generator Prompt AI"</strong>, isi data pelajaran (semua opsional), lalu salin prompt.</li>
-                  <li>Tempel ke Gemini / ChatGPT / Claude bersama <strong>Template Excel</strong> dari Langkah 1.</li>
-                  <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
+                  <li>Buka <strong>Claude ai</strong> (claude.ai), tempel prompt, lalu lampirkan <strong>Template Excel</strong> dari Langkah 1.</li>
+                  <li>Unduh file <strong>.xlsx</strong> hasil Claude ai.</li>
                   <li>Unggah ke aplikasi ini di Langkah 1 ➔ ATP dan seluruh unit RPP langsung tersusun dan siap dicetak.</li>
                 </ol>
                 <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
@@ -293,10 +293,10 @@ E. PEMERIKSAAN & SERAH TERIMA
               {/* Isian prompt: semua kolom kosong dan opsional */}
               <div className="p-4 bg-white border-2 border-black rounded-2xl shadow-[3px_3px_0px_#000] space-y-3">
                 <div className="pb-2 border-b border-neutral-200">
-                  <h4 className="font-display font-black text-sm text-neutral-900">Isian untuk prompt AI</h4>
+                  <h4 className="font-display font-black text-sm text-neutral-900">Isian untuk prompt Claude ai</h4>
                   <p className="text-[11px] text-neutral-600">
                     Semua kolom opsional. Kolom yang dikosongkan tetap berupa [ ] di prompt dan bisa Anda isi langsung
-                    di chat AI.
+                    di chat Claude ai.
                   </p>
                 </div>
 
@@ -360,7 +360,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     <span className="font-mono text-xs font-bold text-neutral-800">
-                      Prompt AI: ATP + RPP Deep Learning (satu template)
+                      Prompt Claude ai: ATP + RPP Deep Learning (satu template)
                     </span>
                   </div>
 
@@ -376,7 +376,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                     ) : (
                       <>
                         <Copy className="w-4 h-4 text-amber-400" />
-                        <span>Salin Prompt AI Ini</span>
+                        <span>Salin Prompt untuk Claude ai</span>
                       </>
                     )}
                   </button>
@@ -390,12 +390,12 @@ E. PEMERIKSAAN & SERAH TERIMA
                 <div className="p-3.5 bg-amber-50 border-t border-amber-300 flex items-start gap-2.5 text-xs text-amber-950">
                   <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <strong className="block font-bold">Cara Memasukkan Hasil Jawaban AI ke Microsoft Excel / Google Sheets:</strong>
+                    <strong className="block font-bold">Cara Memasukkan Hasil Jawaban Claude ai ke Aplikasi Ini:</strong>
                     <ol className="list-decimal pl-4 space-y-0.5 text-[11px] text-neutral-700">
                       <li>Unduh <strong>Template Excel</strong> (satu template untuk ATP dan RPP) dari panel "Data ATP dan RPP" di Langkah 1.</li>
-                      <li>Buka <strong>Gemini</strong> (atau ChatGPT / Claude), tempel prompt di atas, lalu <strong>lampirkan file template</strong>. Jika Anda punya teks CP sendiri, tempel di Bagian 1.</li>
+                      <li>Buka <strong>Claude ai</strong> (claude.ai), tempel prompt di atas, lalu <strong>lampirkan file template</strong>. Aktifkan fitur <strong>Code Execution and File Creation</strong> di pengaturan Claude ai agar hasilnya bisa diunduh sebagai file .xlsx. Jika Anda punya teks CP sendiri, tempel di Bagian 1.</li>
                       <li>Isi bagian bertanda <strong>[ ]</strong> di Bagian 1 sebelum mengirim.</li>
-                      <li>Unduh file <strong>.xlsx</strong> hasil AI. Sel berwarna <strong>kuning</strong> perlu Anda isi manual.</li>
+                      <li>Unduh file <strong>.xlsx</strong> hasil Claude ai. Sel berwarna <strong>kuning</strong> perlu Anda isi manual.</li>
                       <li>Upload file tersebut ke aplikasi ini di Langkah 1 ➔ Dokumen ATP dan RPP langsung tersaji!</li>
                     </ol>
                   </div>

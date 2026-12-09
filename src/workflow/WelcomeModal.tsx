@@ -1,6 +1,6 @@
 import React from 'react';
 import { PencilLine } from 'lucide-react';
-import { LOGO_SMK_MUH_BAWANG, PRESET_SMK_MUH_BAWANG } from '../rpp/utils/presetSekolah';
+import { LOGO_SMK_MUH_BAWANG } from '../rpp/utils/presetSekolah';
 import { APP_NAME } from './brand';
 
 interface WelcomeModalProps {
@@ -41,7 +41,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onManual, on
             className="text-left rounded-xl border-2 border-[#0369A1] bg-[#f4f9fc] hover:bg-[#e8f3fa] p-4 flex flex-col gap-2 transition-colors"
           >
             <img src={LOGO_SMK_MUH_BAWANG} alt="" width={56} height={56} className="w-14 h-14 object-contain" />
-            <span className="font-semibold text-sm text-neutral-900">Data bawaan {PRESET_SMK_MUH_BAWANG.schoolName}</span>
+            <span className="font-semibold text-sm text-neutral-900">Data bawaan</span>
             <span className="text-xs text-neutral-600 leading-snug">
               Nama sekolah, wilayah, kop, dan logo terisi. Tinggal melengkapi nama guru dan mata pelajaran.
             </span>

@@ -33,17 +33,21 @@ export const IdentityCard: React.FC<{ ws: Workspace }> = ({ ws }) => {
           {terisi ? id.schoolName : 'Belum diisi'}
         </p>
         <p className="text-xs text-neutral-600 mt-0.5">
-          {terisi || id.mataPelajaran ? detail : 'Isi sendiri, atau pakai data bawaan SMK Muhammadiyah Bawang.'}
+          {terisi || id.mataPelajaran ? detail : 'Isi sendiri, atau pakai data bawaan.'}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {!sudahPreset && (
           <button type="button" className="rt-btn rt-btn-sm" onClick={ws.handleUsePresetSekolah}>
-            Pakai data SMK Muhammadiyah Bawang
+            Pakai data bawaan
           </button>
         )}
-        <button type="button" className="rt-btn rt-btn-sm" onClick={() => ws.setIsIdentityModalOpen(true)}>
-          <School className="w-3.5 h-3.5 text-[#0369A1]" />
+        <button
+          type="button"
+          className="rt-btn rt-btn-primary !text-sm !px-5 !py-3 !min-h-[46px] font-semibold"
+          onClick={() => ws.setIsIdentityModalOpen(true)}
+        >
+          <School className="w-4 h-4" />
           {terisi ? 'Ubah identitas' : 'Isi identitas'}
         </button>
       </div>

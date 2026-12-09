@@ -16,7 +16,7 @@ const LANGKAH: { judul: string; isi: React.ReactNode }[] = [
     judul: 'Salin prompt ke AI',
     isi: (
       <>
-        Tempel ke Gemini, Claude, atau ChatGPT. Minta hasil sebagai <b>satu blok siap tempel</b>. Jika AI tidak bisa
+        Tempel ke <b>Claude ai</b> (claude.ai). Minta hasil sebagai <b>satu blok siap tempel</b>. Jika Claude ai tidak bisa
         menjalankan kode, minta ia menulis emoji dan simbol sebagai <code>\uXXXX</code>.
       </>
     ),

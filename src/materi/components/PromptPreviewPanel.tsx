@@ -129,7 +129,7 @@ export const PromptPreviewPanel: React.FC<PromptPreviewPanelProps> = ({
       {/* Bottom Action Footer */}
       <div className="p-3 border-t-2 border-stone-900 bg-white flex items-center justify-center sm:justify-start shrink-0">
         <div className="text-[11px] text-stone-500 text-center sm:text-left">
-          💡 Tempel prompt ini ke Gemini, Claude, atau ChatGPT untuk membuat slide.
+          💡 Tempel prompt ini ke Claude ai (claude.ai) untuk membuat slide.
         </div>
       </div>
     </div>
