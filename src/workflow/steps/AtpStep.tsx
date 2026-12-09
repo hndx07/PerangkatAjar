@@ -1,7 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { BookOpen, FileSpreadsheet, RotateCcw } from 'lucide-react';
 import { ExcelUploadZone } from '../../rpp/components/ExcelUploadZone';
-import { PrintableDocument } from '../../rpp/components/PrintableDocument';
 import { StepNav } from '../StepNav';
 import { StepHero, heroBtn } from './StepHero';
 import type { Workspace } from '../useWorkspace';
@@ -9,12 +8,6 @@ import type { Workspace } from '../useWorkspace';
 /** Langkah 1: sumber data CP/RPP → ATP. Hasilnya menjadi dasar Langkah 2-4. */
 export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   const unitCount = ws.units.length;
-  const docRef = useRef<HTMLDivElement>(null);
-
-  // Setelah data berubah: bawa pengguna ke pratinjau yang baru
-  const showDocument = () => {
-    window.setTimeout(() => docRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
-  };
 
   return (
     <div className="flex-1 flex flex-col">
@@ -59,50 +52,34 @@ export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
               rawRows={ws.rawRows}
               rppRows={ws.rppRows}
               currentMode={ws.currentDataMode}
-              onExcelUploaded={(result) => {
-                ws.handleExcelUploaded(result);
-                showDocument();
-              }}
+              onExcelUploaded={ws.handleExcelUploaded}
               onRawRowsUpdated={ws.handleRawRowsUpdated}
               onRppRowsUpdated={ws.handleRppRowsUpdated}
-              onSelectSample={(sample) => {
-                ws.handleSelectSample(sample);
-                showDocument();
-              }}
+              onSelectSample={ws.handleSelectSample}
               currentSubject={ws.identity.mataPelajaran}
               onOpenExcelGuideModal={() => ws.setIsExcelGuideModalOpen(true)}
             />
           </div>
         </section>
 
-        {/* Pratinjau ATP (hanya lihat; cetak di Langkah 4) */}
-        <section ref={docRef} aria-labelledby="dokumen-atp" className="scroll-mt-24">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
-            <div>
-              <span className="rt-label">Pratinjau</span>
-              <h3 id="dokumen-atp" className="font-semibold text-lg text-neutral-900 leading-tight">
-                Alur Tujuan Pembelajaran (ATP)
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={ws.handleExportAtp}
-              className="rt-btn rt-btn-sm"
-              title="Unduh matriks ATP sebagai file Excel"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-[#0369A1]" />
-              Unduh ATP (Excel)
-            </button>
+        {/* Ekspor ATP. Pratinjau dokumen hanya ada di Langkah 4 (Cetak). */}
+        <section aria-labelledby="dokumen-atp" className="rt-card-sand px-4 py-3 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <h3 id="dokumen-atp" className="font-semibold text-sm text-neutral-900">
+              Alur Tujuan Pembelajaran (ATP)
+            </h3>
+            <p className="text-xs text-neutral-600 mt-0.5">Pratinjau dokumen tersedia di Langkah 4 · Cetak.</p>
           </div>
-
-          <PrintableDocument
-            identity={ws.identity}
-            atpList={ws.currentAtpList}
-            modulAjarList={ws.currentModulAjarList}
-            selectedModulIndex={ws.safeModulIndex}
-            documentMode="atp_only"
-            watermarkOpacity={ws.watermarkOpacity}
-          />
+          <button
+            type="button"
+            onClick={ws.handleExportAtp}
+            disabled={unitCount === 0}
+            className="rt-btn rt-btn-sm"
+            title="Unduh matriks ATP sebagai file Excel"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-[#0369A1]" />
+            Unduh ATP (Excel)
+          </button>
         </section>
       </main>
 

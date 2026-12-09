@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { School, Save, ChevronRight } from 'lucide-react';
+import React from 'react';
+import { School, Save } from 'lucide-react';
 import type { Workspace } from './useWorkspace';
 import type { WorkflowStep } from './types';
-import { APP_LOGO_URL, APP_LOGO_URL_FULL, APP_NAME, SCHOOL_SHORT } from './brand';
+import { APP_NAME, SCHOOL_SHORT } from './brand';
 
 interface StepperProps {
   ws: Workspace;
@@ -26,12 +26,11 @@ const STEPS: StepDef[] = [
 
 /** Bilah atas: logo, empat langkah, status simpan, dan satu-satunya tombol Identitas. */
 export const Stepper: React.FC<StepperProps> = ({ ws, onBeforeNavigate }) => {
-  const [logoSrc, setLogoSrc] = useState(APP_LOGO_URL);
   const total = ws.units.length;
 
   const badgeFor = (id: WorkflowStep): string | null => {
     if (id === 'atp') return total > 0 ? `${total} unit` : null;
-    if (id === 'materi') return total > 0 ? `${ws.linkedCount}/${total} terhubung` : null;
+    if (id === 'materi') return total > 0 ? `${ws.linkedCount}/${total}` : null;
     return null;
   };
 
@@ -39,27 +38,27 @@ export const Stepper: React.FC<StepperProps> = ({ ws, onBeforeNavigate }) => {
 
   return (
     <div className="sticky top-0 z-50 px-3 sm:px-4 pt-3 no-print">
-      <div className="rt-nav max-w-7xl mx-auto px-3 py-2 flex items-center gap-2 sm:gap-3">
-        <img
-          src={logoSrc}
-          alt={APP_NAME}
-          title={`${APP_NAME} · ${SCHOOL_SHORT}`}
-          className="h-9 w-auto max-w-[8.5rem] object-contain shrink-0"
-          referrerPolicy="no-referrer"
-          onError={() => setLogoSrc(APP_LOGO_URL_FULL)}
-        />
+      <div className="rt-nav max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-2.5 shrink-0" title={`${APP_NAME} · ${SCHOOL_SHORT}`}>
+          <img src="/logo-mark.svg" alt="" width={32} height={32} className="w-8 h-8 shrink-0" />
+          <div className="hidden md:block leading-none">
+            <span className="block text-[15px] font-semibold tracking-tight text-neutral-900">Perangkat Ajar</span>
+            <span className="block rt-label !text-[10px] mt-1">Terpadu</span>
+          </div>
+        </div>
 
-        <nav aria-label="Alur kerja" className="flex-1 flex items-center justify-center gap-0.5 sm:gap-1 min-w-0">
-          {STEPS.map((s, i) => {
-            const active = ws.step === s.id;
-            const badge = badgeFor(s.id);
-            return (
-              <React.Fragment key={s.id}>
-                {i > 0 && <ChevronRight className="w-3.5 h-3.5 text-neutral-300 shrink-0 hidden sm:block" aria-hidden />}
+        <nav aria-label="Alur kerja" className="flex-1 min-w-0 flex justify-center">
+          <div className="rt-seg">
+            {STEPS.map((s, i) => {
+              const active = ws.step === s.id;
+              const badge = badgeFor(s.id);
+              return (
                 <button
+                  key={s.id}
                   type="button"
-                  className="rt-step min-w-0"
+                  className="rt-step"
                   aria-current={active ? 'step' : undefined}
+                  aria-label={`Langkah ${i + 1}: ${s.judul}`}
                   title={`Langkah ${i + 1}: ${s.deskripsi}`}
                   onClick={() => {
                     onBeforeNavigate?.();
@@ -67,43 +66,41 @@ export const Stepper: React.FC<StepperProps> = ({ ws, onBeforeNavigate }) => {
                   }}
                 >
                   <span className="rt-step-no">{s.nomor}</span>
-                  <span className="leading-tight min-w-0">
-                    <span className="block text-[13px] font-semibold">{s.judul}</span>
-                    {badge && (
-                      <span className={`hidden md:block text-[10px] font-mono ${active ? 'text-neutral-400' : 'text-neutral-500'}`}>
-                        {badge}
-                      </span>
-                    )}
-                  </span>
+                  {/* Di layar sempit hanya langkah aktif yang menampilkan nama */}
+                  <span className={`rt-step-text ${active ? 'inline' : 'hidden sm:inline'}`}>{s.judul}</span>
+                  {badge && <span className="rt-step-meta hidden xl:inline">{badge}</span>}
                 </button>
-              </React.Fragment>
-            );
-          })}
+              );
+            })}
+          </div>
         </nav>
 
         <span
-          className={`hidden lg:inline-flex rt-pill shrink-0 ${simpanOk ? '' : '!border-red-300 !bg-red-50 !text-red-800'}`}
+          className={`rt-pill shrink-0 ${simpanOk ? '' : '!border-red-300 !bg-red-50 !text-red-800'}`}
           title={
             simpanOk
-              ? 'Semua perubahan disimpan otomatis di browser ini.'
+              ? `Semua perubahan disimpan otomatis di browser ini (${ws.savedKb} KB).`
               : 'Penyimpanan otomatis bermasalah (mungkin penuh). Ekspor Excel untuk mengamankan data, atau kurangi jumlah gambar lampiran.'
           }
+          role="status"
+          aria-label={simpanOk ? `Tersimpan ${ws.savedKb} KB` : 'Simpan bermasalah'}
         >
-          <Save className="w-3 h-3" />
-          {simpanOk ? `Tersimpan ${ws.savedKb} KB` : 'Simpan bermasalah'}
+          <Save className="w-3.5 h-3.5" />
+          <span className="hidden xl:inline">{simpanOk ? `Tersimpan ${ws.savedKb} KB` : 'Simpan bermasalah'}</span>
         </span>
 
         <button
           type="button"
           className="rt-btn rt-btn-sm shrink-0"
           title="Atur sekolah, guru, kepala sekolah, mapel, kelas, dan fase"
+          aria-label="Identitas"
           onClick={() => {
             onBeforeNavigate?.();
             ws.setIsIdentityModalOpen(true);
           }}
         >
-          <School className="w-3.5 h-3.5 text-[#0369A1]" />
-          <span>Identitas</span>
+          <School className="w-4 h-4 text-[#0369A1]" />
+          <span className="hidden sm:inline">Identitas</span>
         </button>
       </div>
     </div>

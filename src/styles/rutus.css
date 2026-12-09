@@ -81,7 +81,7 @@
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 6px 24px rgba(0,0,0,.05);
   }
   .rt-bottom {
-    background: rgba(255,255,255,.9); border: 1px solid var(--rt-line); border-radius: 12px;
+    background: rgba(255,255,255,.97); border: 1px solid var(--rt-line); border-radius: 12px;
     backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 -6px 24px rgba(0,0,0,.05);
   }
 
@@ -653,4 +653,20 @@
   .rt-skin textarea { font-size: 16px; }
   /* Tombol dan tautan mudah disentuh */
   .rt-skin .rt-btn, .rt-skin .rt-btn-sm { min-height: 36px; }
+}
+
+/* Bilah navigasi atas: kontrol bersegmen yang rapi di semua lebar layar */
+@media screen {
+  .rt-seg {
+    display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 3px;
+    background: var(--rt-sand); border: 1px solid var(--rt-line); border-radius: 10px;
+  }
+  .rt-seg .rt-step { padding: 7px 11px; gap: 7px; white-space: nowrap; flex-shrink: 0; border-radius: 7px; }
+  .rt-seg .rt-step[aria-current='step'] { box-shadow: 0 1px 3px rgba(8,11,20,.25); }
+  .rt-seg .rt-step-text { font: 600 13px/1 var(--rt-body); }
+  .rt-seg .rt-step-meta { font: 500 10px/1 var(--rt-mono); color: var(--rt-dim); }
+  .rt-seg .rt-step[aria-current='step'] .rt-step-meta { color: #9aa3b2; }
+}
+@media screen and (max-width: 639px) {
+  .rt-seg .rt-step { padding: 8px 9px; gap: 6px; }
 }
