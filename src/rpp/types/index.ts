@@ -100,6 +100,8 @@ export interface SchoolIdentity {
   tanggalPenyusunan: string;
   /** Tempat penyusunan pada tanda tangan (mis. "Batang"). Kosong = tidak dicetak. */
   tempatPenyusunan?: string;
+  /** Cetak tanpa kop surat (logo, nama sekolah, alamat, dan garis ganda kop). */
+  tanpaKop?: boolean;
   /** Alamat gambar logo sekolah (URL atau data URI) untuk kop & watermark. Kosong = tanpa logo. */
   logoSekolah?: string;
   /** Asal logo yang dipilih pengguna. */

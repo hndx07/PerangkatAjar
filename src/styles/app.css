@@ -415,3 +415,72 @@
     content: none !important;
   }
 }
+
+/* ==========================================================================
+   LAYOUT CETAK RAPI (F4 dan A4, lanskap maupun potret)
+   - Baris tabel yang tinggi boleh terbelah antar-halaman, supaya tidak ada ruang
+     kosong besar di bawah halaman (mis. di kertas potret A4).
+   - Identitas selalu dua kolom; Lingkup Materi satu baris penuh di bawahnya.
+   - Ukuran huruf disesuaikan dengan kertas lewat atribut data-paper pada <html>.
+   ========================================================================== */
+@media print {
+  .rpp-table-wrap tr,
+  .rpp-table-wrap tbody tr {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  /* Potongan kecil tetap utuh; hanya blok panjang yang boleh terbelah */
+  .rpp-table-wrap td > p,
+  .rpp-table-wrap td > div > div,
+  .rpp-table-wrap td li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rpp-table-wrap td {
+    orphans: 3;
+    widows: 3;
+  }
+
+  .rpp-id-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .rpp-id-grid > * {
+    border-top-width: 0 !important;
+    border-bottom-width: 0 !important;
+    min-width: 0;
+  }
+
+  .rpp-id-grid > :first-child {
+    border-right: 1px solid #000 !important;
+  }
+
+  .rpp-id-row {
+    overflow-wrap: anywhere;
+  }
+
+  .rpp-id-full {
+    border-top: 1px solid #000 !important;
+  }
+
+  /* Kertas potret: huruf sedikit lebih kecil dan matriks ATP dirapatkan */
+  html[data-paper$='portrait'] body {
+    font-size: 9pt !important;
+  }
+
+  html[data-paper$='portrait'] .atp-table {
+    font-size: 7.5pt !important;
+  }
+
+  html[data-paper$='portrait'] .atp-table th,
+  html[data-paper$='portrait'] .atp-table td {
+    padding: 3px 4px !important;
+  }
+
+  html[data-paper$='portrait'] .atp-asesmen-item p {
+    font-size: 7pt !important;
+  }
+}

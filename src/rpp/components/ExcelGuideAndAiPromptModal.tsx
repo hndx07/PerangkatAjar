@@ -29,7 +29,6 @@ export const ExcelGuideAndAiPromptModal: React.FC<ExcelGuideAndAiPromptModalProp
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<'alur' | 'prompt' | 'skema'>('alur');
-  const [activePromptType, setActivePromptType] = useState<'atp' | 'rpp'>('atp');
   // Semua isian dikosongkan secara bawaan; bagian yang kosong tampil sebagai [ ] di prompt
   const [selectedJurusan, setSelectedJurusan] = useState<string>('');
   const [selectedMapel, setSelectedMapel] = useState<string>('');
@@ -66,7 +65,7 @@ export const ExcelGuideAndAiPromptModal: React.FC<ExcelGuideAndAiPromptModalProp
 * Konteks murid / jurusan (bila ada): [${isi(selectedJurusan)}]
 Fase • Kelas • Semester: [${faseKelasSemester}]
 Alokasi waktu: [2 JP; 1 JP = 45 menit]
-Jumlah unit (1 unit = 1 baris RPP): [1]
+Jumlah unit (1 unit = 1 baris ATP dan RPP): [1]
 
 Opsional (kosongkan bila tidak ada, nanti disusun otomatis):
 CP / ATP resmi (tempel): [${isi(cpAtp)}]
@@ -77,9 +76,9 @@ Kemitraan (narasumber, komunitas, atau dunia kerja) & orang tua: [ ]
 Tautan materi / LKPD (URL): [ ]
 Catatan khusus / materi sumber: [ ]`;
 
-  // Prompt RPP Deep Learning: mengisi Template RPP Terintegrasi (nama kolom sama dengan header template)
-  const generatedRppPrompt = `PERAN
-Kamu asisten penyusun perangkat ajar Kurikulum Merdeka (Pembelajaran Mendalam / Deep Learning) untuk guru sesuai jenjang di Bagian 1 (SD/MI, SMP/MTs, SMA/MA, atau SMK/MAK). Tugasmu: mengisi template Excel ATP dan RPP yang saya lampirkan sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
+  // SATU prompt untuk ATP dan RPP: mengisi template tunggal (kolom 1-11 = ATP, kolom 12-32 = RPP)
+  const generatedPrompt = `PERAN
+Kamu asisten penyusun perangkat ajar Kurikulum Merdeka (Pembelajaran Mendalam / Deep Learning) untuk guru sesuai jenjang di Bagian 1 (SD/MI, SMP/MTs, SMA/MA, atau SMK/MAK). Tugasmu: mengisi template Excel yang saya lampirkan sampai lengkap, lalu menyerahkan file .xlsx hasilnya. Satu template ini mengisi ATP dan RPP sekaligus: kolom 1–11 membentuk ATP, kolom 12 dan seterusnya melengkapi RPP.
 
 ══════ BAGIAN 1 — ISI BAGIAN INI SAJA ══════
 (Ganti teks di dalam [ ]. Tanda * wajib diisi. Sisanya sudah ada isi bawaan atau boleh kosong.)
@@ -137,63 +136,7 @@ D. ATURAN KEJUJURAN
 
 E. PEMERIKSAAN & SERAH TERIMA
 1. Sebelum menyerahkan, baca ulang file: semua kolom terisi (kecuali yang kuning), tidak ada sisa isi contoh lama, format Tabel Hasil Eksplorasi benar.
-2. Simpan sebagai RPP_[Mapel]_[Topik singkat].xlsx.
-3. Balas maksimal 5 baris: asumsi yang kamu buat dan sel kuning yang perlu saya isi.`;
-
-  // Prompt ATP: struktur sama dengan prompt RPP, mengisi Template ATP (11 kolom pertama template RPP)
-  const generatedAtpPrompt = `PERAN
-Kamu asisten penyusun Alur Tujuan Pembelajaran (ATP) Kurikulum Merdeka untuk guru sesuai jenjang di Bagian 1 (SD/MI, SMP/MTs, SMA/MA, atau SMK/MAK). Tugasmu: mengisi template Excel ATP dan RPP yang saya lampirkan, hanya 11 kolom pertama sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
-
-══════ BAGIAN 1 — ISI BAGIAN INI SAJA ══════
-(Ganti teks di dalam [ ]. Tanda * wajib diisi. Sisanya sudah ada isi bawaan atau boleh kosong.)
-
-* Mata pelajaran: [${isi(selectedMapel)}]
-* Elemen CP yang disusun: [semua elemen pada CP resmi, atau tulis elemen tertentu]
-* Jenjang (SD/MI, SMP/MTs, SMA/MA, SMK/MAK): [ ]
-* Konteks murid / jurusan (bila ada): [${isi(selectedJurusan)}]
-Fase • Kelas • Semester: [${faseKelasSemester}]
-Alokasi waktu per unit: [ ]
-Jumlah unit (1 unit = 1 baris ATP): [ ]
-
-Opsional (kosongkan bila tidak ada, nanti disusun otomatis):
-CP / ATP resmi (tempel): [${isi(cpAtp)}]
-Topik / lingkup materi yang diinginkan: [${isi(topikMateri)}]
-Pendekatan belajar: [${isi(pendekatanBelajar)}]
-Model / metode belajar: [${isi(metodeBelajar)}]
-Catatan khusus / materi sumber: [ ]
-
-══════ BAGIAN 2 — TETAP, JANGAN DIUBAH ══════
-
-A. CARA KERJA
-1. Buka template Excel terlampir. Cari kolom berdasarkan TEKS HEADER di baris 10 lembar pertama (ATP_RPP), bukan huruf kolom.
-2. Jangan ubah baris 1–10 (kecuali isi baris keterangan Jenjang, Mata Pelajaran, Kelas, Fase, Semester), nama sheet, maupun header. Mulai isi unit 1 di baris 11, unit berikutnya di baris 12 dst. Lembar "Contoh" hanya rujukan, jangan diubah.
-3. Tulis dalam Bahasa Indonesia, sebut "murid". Alur: Memahami → Mengaplikasi → Merefleksi.
-4. Semua kolom harus selaras dengan Bagian 1 dan saling nyambung: CP ↔ TP ↔ Tahapan Alur ↔ Lingkup Materi.
-5. Aplikasi membaca tiap nomor pada kolom ATP / TP sebagai satu baris ATP, dan tiap Tahap pada kolom Tahapan Alur dipasangkan dengan TP yang bernomor sama.
-
-B. ISI PER KOLOM (header → isi)
-- No / Unit: nomor urut (angka).
-- Elemen: nama elemen resmi dari CP.
-- CP: teks CP resmi untuk elemen itu secara utuh, dari Bagian 1 (CP / ATP yang saya tempel). Jika kosong, pakai CP resmi fase dan elemen tersebut (cari di web bila bisa), beri komentar sel "verifikasi".
-- ATP / TP: 3 TP bertingkat, bernomor, berlabel (Memahami), (Mengaplikasi), (Merefleksi), kata kerja operasional, berkonteks jurusan. Tiap TP satu kalimat: Kompetensi + Konten. Jika Bagian 1 memuat ATP / TP, susun dari ATP tersebut tanpa mengubah maknanya.
-- Tahapan Alur: Tahap 1–3 beserta menitnya, sejajar dengan TP bernomor sama (total menit = alokasi waktu). Contoh: "Tahap 1 (30 menit): ... Tahap 2 (60 menit): ... Tahap 3 (30 menit): ...".
-- Lingkup Materi Pokok: topik dan sub-topik konkret yang dipelajari.
-- Alokasi Waktu (JP): angka saja. Fase: huruf. Kelas: angka Romawi. Semester: "1 (Ganjil)" atau "2 (Genap)".
-- Lintas Disiplin Ilmu: kaitan dengan mapel lain (atau program keahlian bila SMK).
-
-C. ATURAN FORMAT
-- Butir dalam satu sel ditulis bernomor "1. 2. 3." dipisah baris baru, bukan titik koma.
-- Tiap sel maksimal 32.000 karakter. Isi sel tidak boleh diawali "=", "+", atau "-".
-- Semua sel rata atas dan wrap text, header dibuat tebal, jenis font tidak diubah.
-
-D. ATURAN KEJUJURAN
-- Jangan mengarang URL, nama mitra, data murid, atau nama guru.
-- Kolom yang tidak bisa diisi dari Bagian 1: kosongkan, beri warna kuning (FFFF00) dan komentar sel "isi manual".
-- Kolom hasil susunan atau asumsi (Lintas Disiplin, Alokasi Waktu) beri komentar sel "disusun otomatis, mohon dicek".
-
-E. PEMERIKSAAN & SERAH TERIMA
-1. Sebelum menyerahkan, baca ulang file: semua kolom terisi (kecuali yang kuning), tidak ada sisa isi contoh lama, TP bernomor dan sejajar dengan Tahap.
-2. Simpan sebagai ATP_[Mapel]_[Fase-Kelas].xlsx.
+2. Simpan sebagai ATP_RPP_[Mapel]_[Topik singkat].xlsx.
 3. Balas maksimal 5 baris: asumsi yang kamu buat dan sel kuning yang perlu saya isi.`;
 
   return (
@@ -238,7 +181,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                   : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'
               }`}
             >
-              1. Rekomendasi Alur 2-Tahap (CP ➔ ATP ➔ RPP)
+              1. Alur (CP ➔ ATP + RPP)
             </button>
             <button
               onClick={() => setActiveTab('prompt')}
@@ -281,110 +224,41 @@ E. PEMERIKSAAN & SERAH TERIMA
                   <span>Alur Resmi Kurikulum Merdeka</span>
                 </h4>
                 <p className="text-xs text-neutral-700 leading-relaxed">
-                  Agar hasil file Excel dapat <strong>100% sama persis dan langsung dikenali oleh sistem aplikasi ini</strong> tanpa error, siapkan dokumen melalui 2 tahap berurutan berikut:
+                  Agar hasil file Excel <strong>langsung dikenali oleh aplikasi ini</strong> tanpa error, cukup pakai <strong>satu prompt dan satu template</strong> untuk ATP dan RPP:
                 </p>
               </div>
 
-              {/* 2-Tahap Visual Stepper */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                {/* TAHAP 1: CP ➔ ATP */}
-                <div className="bg-white border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-300 text-black border border-black text-xs font-black uppercase">
-                        Tahap 1
-                      </span>
-                      <span className="text-[11px] font-mono text-neutral-500 font-bold">Dasar Regulasi BSKAP 032</span>
-                    </div>
-
-                    <h5 className="font-display font-black text-base text-neutral-900">
-                      Lampiran CP ➔ File Excel ATP (.xlsx)
-                    </h5>
-
-                    <p className="text-xs text-neutral-700 leading-relaxed">
-                      Siapkan dokumen <strong>Lampiran Capaian Pembelajaran (CP)</strong> resmi Kemendikdasmen (BSKAP 032/H/KR/2024) sesuai bidang keahlian/jurusan Anda.
-                    </p>
-
-                    <div className="p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs space-y-1.5 text-neutral-800">
-                      <div className="font-bold text-amber-950 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-amber-700" />
-                        <span>Langkah Eksekusi dengan AI:</span>
-                      </div>
-                      <ol className="list-decimal pl-4 space-y-1 text-[11px] text-neutral-700">
-                        <li>Buka tab <strong>"2. Generator Prompt AI"</strong> di atas.</li>
-                        <li>Isi data pelajaran Anda (semua opsional), lalu klik <strong>"Salin Prompt AI Ini"</strong>.</li>
-                        <li>Buka Gemini (gemini.google.com) atau ChatGPT, tempel prompt tersebut.</li>
-                        <li>Lampirkan <strong>Template Excel</strong> dari Langkah 1 ke chat AI bersama prompt, lalu AI mengisi 11 kolom pertamanya.</li>
-                        <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
-                        <li>Upload ke aplikasi ini ➔ Dokumen ATP langsung tersusun!</li>
-                      </ol>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between">
-                    <span className="text-xs font-black text-amber-900">Hasil: Dokumen ATP</span>
-                    <button
-                      onClick={() => {
-                        setActiveTab('prompt');
-                        setActivePromptType('atp');
-                      }}
-                      className="neo-btn px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-black text-xs font-black rounded-lg border border-black flex items-center gap-1 shadow-[2px_2px_0px_#000]"
-                    >
-                      <span>Buka Prompt ATP</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+              {/* Satu alur, satu prompt */}
+              <div className="bg-white border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_#000] flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-400 text-black border border-black text-xs font-black uppercase">
+                    Satu prompt
+                  </span>
+                  <span className="text-[11px] font-mono text-neutral-500 font-bold">ATP + RPP sekaligus</span>
                 </div>
-
-                {/* TAHAP 2: ATP ➔ RPP DEEP LEARNING */}
-                <div className="bg-white border-2 border-black rounded-2xl p-5 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-400 text-black border border-black text-xs font-black uppercase">
-                        Tahap 2
-                      </span>
-                      <span className="text-[11px] font-mono text-neutral-500 font-bold">Deep Learning & PjBL/PBL</span>
-                    </div>
-
-                    <h5 className="font-display font-black text-base text-neutral-900">
-                      Dokumen ATP ➔ File Excel RPP Terintegrasi (.xlsx)
-                    </h5>
-
-                    <p className="text-xs text-neutral-700 leading-relaxed">
-                      Gunakan baris-baris <strong>ATP yang telah dihasilkan pada Tahap 1</strong> untuk menghasilkan dokumen RPP Deep Learning terintegrasi lengkap.
-                    </p>
-
-                    <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs space-y-1.5 text-neutral-800">
-                      <div className="font-bold text-emerald-950 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                        <span>Langkah Eksekusi dengan AI:</span>
-                      </div>
-                      <ol className="list-decimal pl-4 space-y-1 text-[11px] text-neutral-700">
-                        <li>Buka tab <strong>"2. Generator Prompt AI"</strong>, pilih sub-tab <strong>"Prompt RPP Deep Learning"</strong>.</li>
-                        <li>Salin prompt, isi Bagian 1 (topik, elemen CP, jumlah unit), lalu tempel ke Gemini / ChatGPT / Claude bersama <strong>Template Excel</strong> dari Langkah 1.</li>
-                        <li>AI mengisi template komprehensif 32 kolom (Mindful, Meaningful, Joyful, Tabel Hasil Eksplorasi, Tautan &amp; Embed).</li>
-                        <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
-                        <li>Upload ke aplikasi ini ➔ Seluruh unit RPP langsung terdistribusi terpisah dengan Lembar Pengesahan dan Lampiran siap cetak!</li>
-                      </ol>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-neutral-200 flex items-center justify-between">
-                    <span className="text-xs font-black text-emerald-900">Hasil: RPP Siap Cetak F4</span>
-                    <button
-                      onClick={() => {
-                        setActiveTab('prompt');
-                        setActivePromptType('rpp');
-                      }}
-                      className="neo-btn px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black rounded-lg border border-black flex items-center gap-1 shadow-[2px_2px_0px_#000]"
-                    >
-                      <span>Buka Prompt RPP</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                <h5 className="font-display font-black text-base text-neutral-900">
+                  CP ➔ satu file Excel berisi ATP dan RPP (.xlsx)
+                </h5>
+                <p className="text-xs text-neutral-700 leading-relaxed">
+                  Siapkan <strong>Capaian Pembelajaran (CP)</strong> resmi untuk fase dan mapel Anda. Satu prompt mengisi seluruh kolom
+                  template: kolom 1–11 menjadi ATP, kolom berikutnya melengkapi RPP.
+                </p>
+                <ol className="list-decimal pl-4 space-y-1 text-[11px] text-neutral-700 p-3 bg-emerald-50 border border-emerald-300 rounded-xl">
+                  <li>Buka tab <strong>"2. Generator Prompt AI"</strong>, isi data pelajaran (semua opsional), lalu salin prompt.</li>
+                  <li>Tempel ke Gemini / ChatGPT / Claude bersama <strong>Template Excel</strong> dari Langkah 1.</li>
+                  <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
+                  <li>Unggah ke aplikasi ini di Langkah 1 ➔ ATP dan seluruh unit RPP langsung tersusun dan siap dicetak.</li>
+                </ol>
+                <div className="pt-3 border-t border-neutral-200 flex items-center justify-between">
+                  <span className="text-xs font-black text-emerald-900">Hasil: ATP + RPP siap cetak F4</span>
+                  <button
+                    onClick={() => setActiveTab('prompt')}
+                    className="neo-btn px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black rounded-lg border border-black flex items-center gap-1 shadow-[2px_2px_0px_#000]"
+                  >
+                    <span>Buka Prompt</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-
               </div>
 
               {/* Fitur Khusus: Tabel Eksplorasi & Lampiran Embed */}
@@ -480,54 +354,21 @@ E. PEMERIKSAAN & SERAH TERIMA
                 </div>
               </div>
 
-              {/* Sub-Tabs: Prompt ATP vs Prompt RPP */}
-              <div className="flex items-center gap-2 border-b-2 border-black pb-1">
-                <button
-                  onClick={() => setActivePromptType('atp')}
-                  className={`px-4 py-2 rounded-t-xl text-xs font-black transition-all flex items-center gap-1.5 border-t-2 border-x-2 ${
-                    activePromptType === 'atp'
-                      ? 'bg-amber-300 text-black border-black shadow-[2px_-2px_0px_#000]'
-                      : 'bg-neutral-100 text-neutral-600 border-neutral-300 hover:bg-neutral-200'
-                  }`}
-                >
-                  <FileSpreadsheet className="w-4 h-4 text-amber-900" />
-                  <span>A. Prompt AI untuk Generate Matriks ATP (.xlsx)</span>
-                </button>
-                <button
-                  onClick={() => setActivePromptType('rpp')}
-                  className={`px-4 py-2 rounded-t-xl text-xs font-black transition-all flex items-center gap-1.5 border-t-2 border-x-2 ${
-                    activePromptType === 'rpp'
-                      ? 'bg-emerald-300 text-black border-black shadow-[2px_-2px_0px_#000]'
-                      : 'bg-neutral-100 text-neutral-600 border-neutral-300 hover:bg-neutral-200'
-                  }`}
-                >
-                  <Layers className="w-4 h-4 text-emerald-950" />
-                  <span>B. Prompt AI untuk Generate RPP Deep Learning (.xlsx)</span>
-                </button>
-              </div>
-
               {/* Prompt Card Box */}
               <div className="bg-white border-2 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0px_#000]">
                 <div className="p-3 bg-neutral-100 border-b border-black flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     <span className="font-mono text-xs font-bold text-neutral-800">
-                      {activePromptType === 'atp'
-                        ? 'Prompt AI: Alur Tujuan Pembelajaran (ATP)'
-                        : 'Prompt AI: RPP Deep Learning Terintegrasi'}
+                      Prompt AI: ATP + RPP Deep Learning (satu template)
                     </span>
                   </div>
 
                   <button
-                    onClick={() =>
-                      handleCopy(
-                        activePromptType === 'atp' ? generatedAtpPrompt : generatedRppPrompt,
-                        activePromptType
-                      )
-                    }
+                    onClick={() => handleCopy(generatedPrompt, 'prompt')}
                     className="neo-btn px-4 py-1.5 bg-neutral-900 text-white hover:bg-neutral-800 text-xs font-black rounded-lg flex items-center gap-1.5 shadow-[2px_2px_0px_#404040]"
                   >
-                    {copiedType === activePromptType ? (
+                    {copiedType === 'prompt' ? (
                       <>
                         <Check className="w-4 h-4 text-emerald-400" />
                         <span>Prompt Berhasil Disalin!</span>
@@ -542,7 +383,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                 </div>
 
                 <div className="p-4 bg-neutral-50/80 font-mono text-xs text-neutral-800 max-h-80 overflow-y-auto whitespace-pre-wrap leading-relaxed border-b border-black/10">
-                  {activePromptType === 'atp' ? generatedAtpPrompt : generatedRppPrompt}
+                  {generatedPrompt}
                 </div>
 
                 {/* Practical Copy-Paste Guide to Excel */}

@@ -555,7 +555,18 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
               <School className="w-3.5 h-3.5" />
               <span>Detail Kop Surat & Alamat Resmi</span>
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="flex items-start gap-2 mb-3 text-xs text-neutral-800 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={!!formData.tanpaKop}
+                onChange={(e) => set('tanpaKop', e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-black"
+              />
+              <span>
+                <b>Cetak tanpa kop surat.</b> Logo, nama sekolah, alamat, dan garis kop tidak dicetak (cocok untuk kertas berkop).
+              </span>
+            </label>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${formData.tanpaKop ? 'opacity-50' : ''}`}>
               <Field
                 small
                 label="Baris 1 Kop (Majelis/Yayasan)"

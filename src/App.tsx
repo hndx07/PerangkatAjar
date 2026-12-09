@@ -21,26 +21,40 @@ import { WelcomeModal } from './workflow/WelcomeModal';
  */
 export default function App() {
   const ws = useWorkspace();
-  const [showDonasi, setShowDonasi] = useState(
-    () => typeof window !== 'undefined' && window.location.hash === '#donasi'
-  );
+  const ADA_DONASI = () => typeof window !== 'undefined' && window.location.hash === '#donasi';
+  const [showDonasi, setShowDonasi] = useState(ADA_DONASI);
 
+  // Halaman donasi punya entri riwayat sendiri: gestur/tombol kembali menutup donasi dan kembali ke beranda,
+  // bukan keluar dari aplikasi.
   const bukaDonasi = () => {
+    if (!ADA_DONASI()) window.history.pushState({ donasi: true }, '', '#donasi');
     setShowDonasi(true);
-    window.history.replaceState(null, '', '#donasi');
     window.scrollTo({ top: 0 });
   };
   const tutupDonasi = () => {
-    setShowDonasi(false);
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (ADA_DONASI()) {
+      // popstate di bawah yang menutup tampilan
+      window.history.back();
+    } else {
+      setShowDonasi(false);
+    }
     window.scrollTo({ top: 0 });
   };
 
-  // Tautan langsung /#donasi tetap berfungsi bila alamat berubah saat aplikasi terbuka
+  // Tautan langsung /#donasi: sisipkan beranda di bawahnya agar "kembali" mendarat di beranda
   useEffect(() => {
-    const onHash = () => setShowDonasi(window.location.hash === '#donasi');
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    if (ADA_DONASI() && !(window.history.state && window.history.state.donasi)) {
+      const base = window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', base);
+      window.history.pushState({ donasi: true }, '', '#donasi');
+    }
+    const onPop = () => setShowDonasi(ADA_DONASI());
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
   }, []);
 
   return (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, Printer } from 'lucide-react';
 import { PrintableDocument } from '../../rpp/components/PrintableDocument';
 import { UnitPicker } from '../UnitPicker';
@@ -7,6 +7,28 @@ import { StepHero } from './StepHero';
 import type { Workspace } from '../useWorkspace';
 
 type Mode = Workspace['documentMode'];
+
+/** Ukuran kertas cetak. Lanskap = bawaan F4. Potret dan A4 untuk printer/PDF yang tidak punya F4. */
+type Kertas = 'f4-landscape' | 'f4-portrait' | 'a4-landscape' | 'a4-portrait';
+
+const KERTAS: { id: Kertas; label: string; size: string; margin: string; nama: string }[] = [
+  { id: 'f4-landscape', label: 'F4 Lanskap', size: '330mm 215mm', margin: '8mm 12mm', nama: 'Folio / F4, Lanskap' },
+  { id: 'f4-portrait', label: 'F4 Potret', size: '215mm 330mm', margin: '10mm 12mm', nama: 'Folio / F4, Potret' },
+  { id: 'a4-landscape', label: 'A4 Lanskap', size: '297mm 210mm', margin: '8mm 12mm', nama: 'A4, Lanskap' },
+  { id: 'a4-portrait', label: 'A4 Potret', size: '210mm 297mm', margin: '10mm 12mm', nama: 'A4, Potret' },
+];
+
+const KUNCI_KERTAS = 'rpp-generator:v1:kertas';
+
+const bacaKertas = (): Kertas => {
+  try {
+    const v = window.localStorage.getItem(KUNCI_KERTAS) as Kertas | null;
+    if (v && KERTAS.some((k) => k.id === v)) return v;
+  } catch {
+    /* penyimpanan diblokir: pakai bawaan */
+  }
+  return 'f4-landscape';
+};
 
 const PILIHAN: { id: Mode; judul: string; deskripsi: string; perUnit: boolean }[] = [
   { id: 'atp_only', judul: 'ATP', deskripsi: 'Alur Tujuan Pembelajaran saja.', perUnit: false },
@@ -19,6 +41,19 @@ const PILIHAN: { id: Mode; judul: string; deskripsi: string; perUnit: boolean }[
 /** Langkah 4: satu-satunya halaman untuk preview dan cetak. */
 export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   const pilihan = PILIHAN.find((p) => p.id === ws.documentMode) ?? PILIHAN[1];
+  const [kertas, setKertas] = useState<Kertas>(bacaKertas);
+  const kertasAktif = KERTAS.find((k) => k.id === kertas) ?? KERTAS[0];
+
+  // Ukuran kertas dipasang lewat @page; atribut data-paper dipakai CSS untuk menyesuaikan huruf dan tabel
+  useEffect(() => {
+    document.documentElement.setAttribute('data-paper', kertas);
+    try {
+      window.localStorage.setItem(KUNCI_KERTAS, kertas);
+    } catch {
+      /* abaikan */
+    }
+    return () => document.documentElement.removeAttribute('data-paper');
+  }, [kertas]);
   const unitNo = ws.safeModulIndex + 1;
 
   const labelCetak = pilihan.perUnit ? `Cetak ${pilihan.judul} Unit ${unitNo}` : `Cetak ${pilihan.judul}`;
@@ -92,7 +127,39 @@ export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
                 aria-label="Kepekatan watermark"
               />
             </label>
-            <span className="rt-pill">F4 Landscape · 330 × 215 mm</span>
+          </div>
+
+          <div className="space-y-2 pt-3 border-t border-[#e5e0da]">
+            <span className="rt-label block">3 · Kop surat</span>
+            <label className="flex items-center gap-2 text-xs text-neutral-700 cursor-pointer w-fit">
+              <input
+                type="checkbox"
+                checked={!!ws.identity.tanpaKop}
+                onChange={(e) => ws.handleSaveIdentity({ ...ws.identity, tanpaKop: e.target.checked })}
+                className="w-4 h-4 accent-[#0369A1]"
+              />
+              <span>Cetak tanpa kop surat (garis kop ikut hilang)</span>
+            </label>
+          </div>
+
+          <div className="space-y-2 pt-3 border-t border-[#e5e0da]">
+            <span className="rt-label block">4 · Ukuran kertas</span>
+            <div role="group" aria-label="Ukuran kertas" className="flex flex-wrap gap-2">
+              {KERTAS.map((k) => (
+                <button
+                  key={k.id}
+                  type="button"
+                  aria-pressed={kertas === k.id}
+                  onClick={() => setKertas(k.id)}
+                  className="rt-tab"
+                >
+                  {k.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-neutral-600">
+              Dicetak sebagai {kertasAktif.nama} ({kertasAktif.size.replace(' ', ' × ')}). Di jendela cetak, pilih ukuran kertas yang sama.
+            </p>
           </div>
 
           <details className="rounded-lg bg-[#f8f6f3] border border-[#e5e0da] px-3 py-2 text-xs text-neutral-700">
@@ -100,8 +167,12 @@ export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
             <ol className="list-decimal pl-5 mt-2 space-y-1 leading-relaxed">
               <li>Tekan tombol cetak di bawah (atau Ctrl + P).</li>
               <li>Tujuan: pilih printer, atau <b>Simpan sebagai PDF</b>.</li>
-              <li>Tata letak: <b>Lanskap (Landscape)</b>.</li>
-              <li>Ukuran kertas: <b>Folio / F4</b>. Jika tidak ada, pilih <b>Legal</b>.</li>
+              <li>Tata letak (orientasi): samakan dengan pilihan di atas, <b>{kertas.endsWith('landscape') ? 'Lanskap' : 'Potret'}</b>.</li>
+              <li>
+                Ukuran kertas: <b>{kertas.startsWith('f4') ? 'Folio / F4' : 'A4'}</b>.
+                {kertas.startsWith('f4') ? ' Jika tidak ada, pilih Legal.' : ''}
+              </li>
+              <li>Di ponsel/tablet Android, ukuran kertas dipilih di bagian atas jendela cetak (mis. &quot;ISO A4&quot;); pilih yang sama dengan di atas.</li>
               <li>Aktifkan <b>Grafik latar belakang</b> agar kop surat, watermark, dan garis tercetak.</li>
             </ol>
           </details>
@@ -111,6 +182,8 @@ export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
           <Eye className="w-4 h-4 text-[#0369A1]" />
           <span className="rt-label">Preview · tampilan sama dengan hasil cetak</span>
         </div>
+
+        <style>{`@media print { @page { size: ${kertasAktif.size}${kertasAktif.id.endsWith('landscape') ? ' landscape' : ' portrait'}; margin: ${kertasAktif.margin}; } }`}</style>
 
         <div className="rt-preview-scroll">
         <PrintableDocument

@@ -59,7 +59,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   const labelIdKepsek = identity.jenisIdKepalaSekolah ?? 'NBM/NIP';
   const idRow = (label: string, value: string) =>
     terisi(value) ? (
-      <div className="grid grid-cols-[150px_16px_1fr] items-start p-2">
+      <div className="rpp-id-row grid grid-cols-[130px_14px_1fr] items-start p-2">
         <span className="font-bold text-neutral-800">{label}</span>
         <span className="font-bold text-center text-neutral-900">:</span>
         <span className="font-semibold text-neutral-900 pl-1">{value}</span>
@@ -80,7 +80,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   const selectedModul = modulAjarList[safeIndex] || modulAjarList[0];
 
   // Official School Kop Surat (matching official letterhead in landscape ratio)
-  const renderKopSurat = () => (
+  const renderKopSurat = () => identity.tanpaKop ? null : (
     <div className="border-b-[3px] border-black pb-2 text-center mb-5 page-break-inside-avoid">
       <div className="flex items-center justify-between gap-4">
         {schoolLogoUrl && (
@@ -562,18 +562,14 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
             <span>A. Identitas</span>
           </h4>
           <div className="border border-black overflow-hidden rpp-box bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black text-xs">
+            <div className="rpp-id-grid grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black text-xs">
               {/* Kolom Kiri */}
               <div className="divide-y divide-neutral-200">
                 {idRow('Satuan Pendidikan', satuanPendidikan)}
                 {idRow('Program Keahlian', identity.programKeahlian)}
                 {idRow('Konsentrasi Keahlian', identity.konsentrasiKeahlian)}
                 {idRow('Mata Pelajaran', identity.mataPelajaran)}
-                <div className="grid grid-cols-[150px_16px_1fr] items-start p-2">
-                  <span className="font-bold text-neutral-800">Lingkup Materi</span>
-                  <span className="font-bold text-center text-neutral-900">:</span>
-                  <span className="font-black text-neutral-950 pl-1">{modul.judulMateri}</span>
-                </div>
+                {idRow('Guru Pengampu', identity.namaGuru)}
               </div>
 
               {/* Kolom Kanan */}
@@ -581,13 +577,18 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                 {idRow('Fase / Kelas', faseKelas)}
                 {idRow('Semester', identity.semester)}
                 {idRow('Tahun Pelajaran', identity.tahunPelajaran)}
-                <div className="grid grid-cols-[150px_16px_1fr] items-start p-2">
+                <div className="rpp-id-row grid grid-cols-[130px_14px_1fr] items-start p-2">
                   <span className="font-bold text-neutral-800">Alokasi Waktu (JP)</span>
                   <span className="font-bold text-center text-neutral-900">:</span>
                   <span className="font-mono font-bold text-neutral-900 pl-1">{modul.alokasiWaktuMateri || rpp.identitasTabel.waktuJp || '18 JP'}</span>
                 </div>
-                {idRow('Guru Pengampu', identity.namaGuru)}
               </div>
+            </div>
+            {/* Lingkup Materi: satu baris penuh agar judul panjang tidak merusak dua kolom di atasnya */}
+            <div className="rpp-id-full rpp-id-row grid grid-cols-[130px_14px_1fr] items-start p-2 border-t border-black text-xs">
+              <span className="font-bold text-neutral-800">Lingkup Materi</span>
+              <span className="font-bold text-center text-neutral-900">:</span>
+              <span className="font-black text-neutral-950 pl-1">{modul.judulMateri}</span>
             </div>
           </div>
         </div>
@@ -1407,7 +1408,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
             {/* Identitas ATP Tabel - 2-Kolom Landscape dengan Titik Dua yang Selaras */}
             <div className="border border-black overflow-hidden rpp-box bg-white text-xs">
-              <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black">
+              <div className="rpp-id-grid grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black">
                 <div className="divide-y divide-neutral-200">
                   {idRow('Satuan Pendidikan', satuanPendidikan)}
                   {idRow('Program Keahlian', identity.programKeahlian)}
