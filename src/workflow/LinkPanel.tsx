@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Link2, ExternalLink, ArrowRight, X } from 'lucide-react';
+import { Link2, ExternalLink, X } from 'lucide-react';
 import { makeIframeEmbed, normalizeUrl, readLinks } from './bridge';
 import type { MateriLinks, WorkflowUnit } from './types';
 
 interface LinkPanelProps {
   unit: WorkflowUnit;
   onSave: (index: number, links: MateriLinks) => void;
-  onGoToRpp: () => void;
 }
 
 const inputCls =
@@ -19,7 +18,7 @@ const inputCls =
  * Komponen ini di-remount (lewat `key`) setiap kali tautan tersimpan berubah, sehingga isian
  * selalu mengikuti kondisi RPP terbaru tanpa efek samping.
  */
-export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave, onGoToRpp }) => {
+export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave }) => {
   const saved = readLinks(unit.modul);
   const [draft, setDraft] = useState<MateriLinks>(saved);
   const [autoEmbed, setAutoEmbed] = useState(false);
@@ -129,24 +128,24 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave, onGoToRpp })
           </label>
         </div>
 
-        <details className="group border-2 border-black rounded-lg bg-neutral-50">
-          <summary className="cursor-pointer px-3 py-2 text-xs font-bold text-neutral-800 select-none">
-            Kode embed materi (opsional, untuk pengguna lanjut)
-          </summary>
-          <div className="px-3 pb-3 space-y-1.5">
+        <div className="space-y-1.5">
+          <label htmlFor="embed-materi" className="text-xs font-black text-neutral-900">
+            Kode embed materi <span className="font-mono text-[10px] text-neutral-500">(opsional)</span>
+          </label>
+          <div className="space-y-1.5">
             <textarea
+              id="embed-materi"
               rows={3}
               className={`${inputCls} font-mono text-xs`}
               placeholder='<iframe src="https://..." width="100%" height="480"></iframe>'
               value={draft.embedMateri}
               onChange={(e) => set('embedMateri', e.target.value)}
-              aria-label="Kode embed materi"
             />
             <p className="text-[11px] text-neutral-600">
               Hanya tempel kode embed dari sumber yang Anda percaya; kode ini ditampilkan apa adanya di dokumen RPP.
             </p>
           </div>
-        </details>
+        </div>
 
         {/* Lampiran 2: LKPD / Kuis */}
         <div className="space-y-1.5">
@@ -171,21 +170,21 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave, onGoToRpp })
           )}
         </div>
 
-        <details className="group border-2 border-black rounded-lg bg-neutral-50">
-          <summary className="cursor-pointer px-3 py-2 text-xs font-bold text-neutral-800 select-none">
-            Kode embed LKPD (opsional)
-          </summary>
-          <div className="px-3 pb-3">
+        <div className="space-y-1.5">
+          <label htmlFor="embed-lkpd" className="text-xs font-black text-neutral-900">
+            Kode embed LKPD <span className="font-mono text-[10px] text-neutral-500">(opsional)</span>
+          </label>
+          <div>
             <textarea
+              id="embed-lkpd"
               rows={3}
               className={`${inputCls} font-mono text-xs`}
               placeholder='<iframe src="https://..." width="100%" height="480"></iframe>'
               value={draft.embedLkpd}
               onChange={(e) => set('embedLkpd', e.target.value)}
-              aria-label="Kode embed LKPD"
             />
           </div>
-        </details>
+        </div>
 
         {linked && saved.tautanMateri && (
           <a
@@ -221,14 +220,6 @@ export const LinkPanel: React.FC<LinkPanelProps> = ({ unit, onSave, onGoToRpp })
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onGoToRpp}
-            className="neo-btn ml-auto px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-amber-300 rounded-lg text-xs font-black flex items-center gap-1.5"
-          >
-            Lanjut ke RPP Unit {unit.nomor}
-            <ArrowRight className="w-4 h-4" />
-          </button>
         </div>
       </div>
     </section>

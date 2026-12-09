@@ -1,18 +1,17 @@
-import React, { useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronRight, FileSpreadsheet, Layers, RotateCcw, Save, Table } from 'lucide-react';
+import React, { useRef } from 'react';
+import { BookOpen, FileSpreadsheet, Layers, RotateCcw, Save, Table } from 'lucide-react';
 import { ExcelUploadZone } from '../../rpp/components/ExcelUploadZone';
 import { PrintableDocument } from '../../rpp/components/PrintableDocument';
+import { StepNav } from '../StepNav';
 import type { Workspace } from '../useWorkspace';
 
 /** Langkah 1: sumber data CP/RPP → ATP. Dokumen siap cetak langsung tampil; sumber data bisa dibuka bila perlu. */
 export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   const unitCount = ws.units.length;
-  const [sourceOpen, setSourceOpen] = useState(false);
   const docRef = useRef<HTMLDivElement>(null);
 
-  // Setelah data berubah: tutup panel sumber data dan bawa pengguna ke dokumen yang baru
+  // Setelah data berubah: bawa pengguna ke dokumen yang baru
   const showDocument = () => {
-    setSourceOpen(false);
     window.setTimeout(() => docRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   };
 
@@ -22,6 +21,7 @@ export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   };
 
   return (
+    <div className="flex-1 flex flex-col">
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 space-y-5">
       {/* Judul langkah + aksi (satu baris, tanpa tombol ganda) */}
       <div className="bg-amber-300 border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 no-print">
@@ -92,22 +92,20 @@ export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
         </div>
       </div>
 
-      {/* Sumber data: terlipat agar dokumen langsung terlihat */}
-      <details
-        open={sourceOpen}
-        onToggle={(e) => setSourceOpen((e.currentTarget as HTMLDetailsElement).open)}
+      {/* Sumber data: selalu terlihat (unggah Excel, pilih contoh, atau unduh template) */}
+      <section
+        aria-labelledby="sumber-atp"
         className="bg-white border-2 border-black rounded-2xl shadow-[3px_3px_0px_#000] no-print"
       >
-        <summary className="cursor-pointer select-none px-4 py-3 flex flex-wrap items-center justify-between gap-2 list-none">
-          <span className="flex items-center gap-2 font-display font-black text-sm text-neutral-900">
-            <ChevronRight className={`w-4 h-4 transition-transform ${sourceOpen ? 'rotate-90' : ''}`} />
+        <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 id="sumber-atp" className="font-display font-black text-sm text-neutral-900">
             Sumber data ATP
-          </span>
+          </h3>
           <span className="text-[11px] font-bold bg-amber-100 border border-black rounded px-2 py-0.5">
-            {unitCount} unit · {ws.currentDataMode === 'rpp' ? 'Excel RPP Terintegrasi' : 'Excel CP'} · klik untuk unggah
-            Excel, pilih contoh, atau unduh template
+            {unitCount} unit · {ws.currentDataMode === 'rpp' ? 'Excel RPP Terintegrasi' : 'Excel CP'} · unggah Excel,
+            pilih contoh, atau unduh template di bawah
           </span>
-        </summary>
+        </div>
         <div className="px-3 sm:px-4 pb-4">
           <ExcelUploadZone
             rawRows={ws.rawRows}
@@ -127,7 +125,7 @@ export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
             onOpenExcelGuideModal={() => ws.setIsExcelGuideModalOpen(true)}
           />
         </div>
-      </details>
+      </section>
 
       {/* Dokumen siap cetak */}
       <section ref={docRef} aria-labelledby="dokumen-atp" className="scroll-mt-20">
@@ -164,29 +162,17 @@ export const AtpStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
         />
       </section>
 
-      {/* Satu-satunya tombol lanjut */}
-      <section className="bg-white border-[3px] border-black rounded-2xl shadow-[5px_5px_0px_#000] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 no-print">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-300 border-2 border-black flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#000]">
-            <Check className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="font-display font-black text-base leading-tight">ATP siap: {unitCount} unit materi</h3>
-            <p className="text-xs text-neutral-700 font-medium mt-0.5">
-              Lanjut ke Langkah 2; formnya terisi otomatis dari ATP ini.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => ws.goToStep('materi')}
-          disabled={unitCount === 0}
-          className="neo-btn px-5 py-2.5 bg-rose-300 hover:bg-rose-200 disabled:opacity-40 disabled:cursor-not-allowed text-black rounded-xl text-sm font-black flex items-center gap-2 shrink-0"
-        >
-          Lanjut ke Materi
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </section>
     </main>
+      <StepNav
+        hint={
+          unitCount > 0
+            ? `ATP siap: ${unitCount} unit materi. Langkah 2 terisi otomatis dari ATP ini.`
+            : 'Unggah Excel atau pilih contoh data di atas untuk memulai.'
+        }
+        nextLabel="Lanjut ke Materi"
+        onNext={() => ws.goToStep('materi')}
+        nextDisabled={unitCount === 0}
+      />
+    </div>
   );
 };

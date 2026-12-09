@@ -6,6 +6,8 @@ import { APP_LOGO_URL, APP_LOGO_URL_FULL, APP_NAME, SCHOOL_SHORT } from './brand
 
 interface StepperProps {
   ws: Workspace;
+  /** Dipanggil sebelum pindah langkah/membuka identitas (mis. menutup halaman donasi). */
+  onBeforeNavigate?: () => void;
 }
 
 interface StepDef {
@@ -22,7 +24,7 @@ const STEPS: StepDef[] = [
   { id: 'rpp', nomor: 3, judul: 'RPP', deskripsi: 'RPP Deep Learning + lampiran', warna: 'bg-emerald-300' },
 ];
 
-export const Stepper: React.FC<StepperProps> = ({ ws }) => {
+export const Stepper: React.FC<StepperProps> = ({ ws, onBeforeNavigate }) => {
   const [logoSrc, setLogoSrc] = useState(APP_LOGO_URL);
   const total = ws.units.length;
 
@@ -57,7 +59,10 @@ export const Stepper: React.FC<StepperProps> = ({ ws }) => {
                 {i > 0 && <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" aria-hidden />}
                 <button
                   type="button"
-                  onClick={() => ws.goToStep(s.id)}
+                  onClick={() => {
+                    onBeforeNavigate?.();
+                    ws.goToStep(s.id);
+                  }}
                   aria-current={active ? 'step' : undefined}
                   title={`Langkah ${s.nomor}: ${s.deskripsi}`}
                   className={`neo-btn px-2 sm:px-3 py-1.5 rounded-xl flex items-center gap-2 min-w-0 ${
@@ -74,7 +79,7 @@ export const Stepper: React.FC<StepperProps> = ({ ws }) => {
                   <span className="text-left leading-tight min-w-0">
                     <span className="block text-xs sm:text-sm font-black">{s.judul}</span>
                     {badge && (
-                      <span className="hidden sm:block text-[10px] font-bold text-neutral-700 whitespace-nowrap">
+                      <span className="block text-[10px] font-bold text-neutral-700 whitespace-nowrap">
                         {badge}
                       </span>
                     )}
@@ -88,12 +93,15 @@ export const Stepper: React.FC<StepperProps> = ({ ws }) => {
         {/* Aksi bersama */}
         <button
           type="button"
-          onClick={() => ws.setIsIdentityModalOpen(true)}
+          onClick={() => {
+            onBeforeNavigate?.();
+            ws.setIsIdentityModalOpen(true);
+          }}
           className="neo-btn shrink-0 px-2.5 sm:px-3 py-1.5 bg-violet-100 hover:bg-violet-200 text-black rounded-lg text-xs font-bold flex items-center gap-1.5"
           title="Atur sekolah, guru, kepala sekolah, mapel, kelas, dan fase"
         >
           <School className="w-3.5 h-3.5 text-violet-700" />
-          <span className="hidden sm:inline">Identitas</span>
+          <span>Identitas</span>
         </button>
       </div>
     </div>

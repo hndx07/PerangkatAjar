@@ -1,5 +1,5 @@
-import React from 'react';
-import { Check, Compass } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import { useWorkspace } from './workflow/useWorkspace';
 import { Stepper } from './workflow/Stepper';
 import { AtpStep } from './workflow/steps/AtpStep';
@@ -10,7 +10,8 @@ import { GuidelineModal } from './rpp/components/GuidelineModal';
 import { AiRefineModal } from './rpp/components/AiRefineModal';
 import { RppTableEditorModal } from './rpp/components/RppTableEditorModal';
 import { ExcelGuideAndAiPromptModal } from './rpp/components/ExcelGuideAndAiPromptModal';
-import { SCHOOL_SHORT } from './workflow/brand';
+import { AppFooter } from './workflow/AppFooter';
+import { DonasiPage } from './workflow/DonasiPage';
 
 /**
  * Perangkat Ajar Terpadu — satu aplikasi dengan alur ATP → Materi → RPP.
@@ -18,6 +19,27 @@ import { SCHOOL_SHORT } from './workflow/brand';
  */
 export default function App() {
   const ws = useWorkspace();
+  const [showDonasi, setShowDonasi] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#donasi'
+  );
+
+  const bukaDonasi = () => {
+    setShowDonasi(true);
+    window.history.replaceState(null, '', '#donasi');
+    window.scrollTo({ top: 0 });
+  };
+  const tutupDonasi = () => {
+    setShowDonasi(false);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0 });
+  };
+
+  // Tautan langsung /#donasi tetap berfungsi bila alamat berubah saat aplikasi terbuka
+  useEffect(() => {
+    const onHash = () => setShowDonasi(window.location.hash === '#donasi');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#FFFDF7] text-neutral-900 flex flex-col font-sans">
@@ -33,27 +55,19 @@ export default function App() {
         </div>
       )}
 
-      <Stepper ws={ws} />
+      <Stepper ws={ws} onBeforeNavigate={tutupDonasi} />
 
-      {ws.step === 'atp' && <AtpStep ws={ws} />}
-      {ws.step === 'materi' && <MateriStep ws={ws} />}
-      {ws.step === 'rpp' && <RppStep ws={ws} />}
+      {showDonasi ? (
+        <DonasiPage onBack={tutupDonasi} />
+      ) : (
+        <>
+          {ws.step === 'atp' && <AtpStep ws={ws} />}
+          {ws.step === 'materi' && <MateriStep ws={ws} />}
+          {ws.step === 'rpp' && <RppStep ws={ws} />}
+        </>
+      )}
 
-      {/* Footer layar (tidak ikut tercetak) */}
-      <footer className="bg-[#FFFDF7] border-t-2 border-black py-6 px-4 text-center mt-12 no-print">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
-          <div className="flex items-center gap-2 font-bold text-neutral-800">
-            <Compass className="w-4 h-4 text-amber-600" />
-            <span>Kurikulum Merdeka</span>
-          </div>
-          <div className="text-xs font-black text-neutral-900 bg-amber-200 border-2 border-black px-3.5 py-1 rounded-lg shadow-[2px_2px_0px_#000]">
-            developed by @hndx07
-          </div>
-          <div className="text-[11px] text-neutral-500 font-medium">
-            ATP → Materi → RPP · Deep Learning (Mindful · Meaningful · Joyful)
-          </div>
-        </div>
-      </footer>
+      <AppFooter onOpenDonasi={bukaDonasi} />
 
       {/* Modal bersama */}
       <SchoolIdentityModal

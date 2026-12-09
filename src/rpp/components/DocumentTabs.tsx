@@ -112,10 +112,11 @@ export const DocumentTabs: React.FC<DocumentTabsProps> = ({
             <span>📄 F4 Landscape (330 × 215 mm)</span>
             <button
               onClick={() => setShowF4Guide(true)}
-              className="text-emerald-800 hover:text-black hover:underline inline-flex items-center"
+              className="text-emerald-800 hover:text-black underline inline-flex items-center gap-1"
               title="Petunjuk setting cetak F4 Landscape"
             >
               <HelpCircle className="w-3.5 h-3.5" />
+              <span>Petunjuk cetak</span>
             </button>
           </div>
 

@@ -1,8 +1,9 @@
 import React from 'react';
-import { ExternalLink, FileSpreadsheet, FileText, Link2, RotateCcw, Save, Sparkles } from 'lucide-react';
+import { ExternalLink, FileSpreadsheet, FileText, Link2, Save, Sparkles } from 'lucide-react';
 import { DocumentTabs } from '../../rpp/components/DocumentTabs';
 import { PrintableDocument } from '../../rpp/components/PrintableDocument';
 import { UnitPicker } from '../UnitPicker';
+import { StepNav } from '../StepNav';
 import { isMateriLinked, readLinks } from '../bridge';
 import type { Workspace } from '../useWorkspace';
 
@@ -22,6 +23,7 @@ export const RppStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
           : 'Cetak Dokumen (F4)';
 
   return (
+    <div className="flex-1 flex flex-col">
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 space-y-4">
       {/* Judul langkah + aksi (satu baris, tanpa tombol ganda) */}
       <div className="bg-emerald-300 border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#000] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 no-print">
@@ -66,15 +68,6 @@ export const RppStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
             <span>Ekspor RPP</span>
-          </button>
-          <button
-            type="button"
-            onClick={ws.handleResetStoredData}
-            className="neo-btn px-3 py-1.5 bg-white hover:bg-red-50 text-black text-xs font-bold rounded-lg flex items-center gap-1.5"
-            title="Hapus data tersimpan dan kembali ke data awal"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-red-700" />
-            <span>Reset Data</span>
           </button>
           <button
             type="button"
@@ -163,5 +156,11 @@ export const RppStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
         />
       </section>
     </main>
+      <StepNav
+        hint="Pilih jenis dokumen dan unit, periksa tampilannya, lalu tekan tombol cetak di bagian atas."
+        backLabel="Kembali ke Materi"
+        onBack={() => ws.goToStep('materi')}
+      />
+    </div>
   );
 };

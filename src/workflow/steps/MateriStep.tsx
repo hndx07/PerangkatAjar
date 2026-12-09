@@ -12,24 +12,17 @@ import { PromptPreviewPanel } from '../../materi/components/PromptPreviewPanel';
 import { AutofillModal } from '../../materi/components/AutofillModal';
 import { UnitPicker, UnitStatusLegend } from '../UnitPicker';
 import { LinkPanel } from '../LinkPanel';
+import { StepNav } from '../StepNav';
 import { readLinks } from '../bridge';
 import type { Workspace } from '../useWorkspace';
 import type { WorkflowUnit } from '../types';
-
-const TABS = [
-  { title: '1 & 2. Identitas & Tujuan', color: 'bg-[#FEF08A]' },
-  { title: '3 & 4. Kondisi & Alur', color: 'bg-[#E0F2FE]' },
-  { title: '5. Aktivitas & Media Materi', color: 'bg-[#FCE7F3]' },
-  { title: '6 & 7. Asesmen, Media Soal & Output', color: 'bg-[#E9D5FF]' },
-  { title: '8 & 9. Visual, Logo & Background', color: 'bg-[#DCFCE7]' },
-];
 
 /** Ringkasan ATP unit aktif: sumber isian otomatis form di bawahnya. */
 const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ unit, onReset }) => {
   const cp = unit.atpItems[0]?.capaianPembelajaran;
   return (
-    <details open className="bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] no-print">
-      <summary className="cursor-pointer select-none px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <section className="bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] no-print">
+      <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <span className="font-display font-black text-sm text-neutral-900">
           Dasar dari ATP — Unit {unit.nomor}: {unit.judul}
         </span>
@@ -37,7 +30,7 @@ const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ uni
           {unit.jp || 'JP belum diisi'}
           {unit.elemen ? ` · ${unit.elemen}` : ''}
         </span>
-      </summary>
+      </div>
       <div className="px-4 pb-4 space-y-3 text-xs text-neutral-800">
         {cp && (
           <p>
@@ -79,7 +72,7 @@ const AtpSummary: React.FC<{ unit: WorkflowUnit; onReset: () => void }> = ({ uni
           </button>
         </div>
       </div>
-    </details>
+    </section>
   );
 };
 
@@ -89,8 +82,6 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   const [copied, setCopied] = useState(false);
   const [includeSectionsBCD, setIncludeSectionsBCD] = useState(true);
   const [cleanUnusedLines, setCleanUnusedLines] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
-  const [showAllSections, setShowAllSections] = useState(false);
   const [isAutofillOpen, setIsAutofillOpen] = useState(false);
 
   const generatedPrompt = useMemo(
@@ -172,7 +163,7 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
             </h2>
             <p className="text-xs text-neutral-900 font-medium mt-1">
               Pilih unit, periksa isian yang sudah terisi otomatis dari ATP, salin prompt ke AI, lalu hubungkan
-              tautan hasilnya ke RPP di bagian paling bawah.
+              tautan hasilnya ke RPP di panel hijau di bawah.
             </p>
           </div>
           <div className="shrink-0 bg-white border-2 border-black rounded-xl px-3 py-2 shadow-[2px_2px_0px_#000] text-center">
@@ -208,89 +199,18 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
         {/* Editor form (kiri) & prompt langsung (kanan) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 p-2 bg-white border-2 border-stone-900 rounded-lg neo-shadow-sm">
-              <div className="flex flex-wrap gap-1">
-                {TABS.map((tab, idx) => {
-                  const isActive = !showAllSections && activeTab === idx;
-                  return (
-                    <button
-                      key={tab.title}
-                      type="button"
-                      onClick={() => {
-                        setShowAllSections(false);
-                        setActiveTab(idx);
-                      }}
-                      className={`px-3 py-1.5 text-xs font-bold rounded border-2 border-stone-900 transition-all ${
-                        isActive
-                          ? `${tab.color} text-stone-900 neo-shadow-sm`
-                          : 'bg-[#FAF7F2] text-stone-700 hover:bg-stone-100'
-                      }`}
-                    >
-                      {tab.title}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAllSections(!showAllSections)}
-                className={`px-3 py-1.5 text-xs font-bold rounded border-2 border-stone-900 transition-all ${
-                  showAllSections ? 'bg-stone-900 text-white' : 'bg-white text-stone-700 hover:bg-stone-100'
-                }`}
-              >
-                {showAllSections ? 'Tampilkan Mode Tab' : 'Tampilkan Semua Bagian'}
-              </button>
+            {/* Semua bagian isian tampil berurutan: tidak ada tab atau tombol tampil/sembunyi */}
+            <div className="space-y-6">
+              <SectionIdentitas
+                data={materiForm}
+                onChange={handleFieldChange}
+                onOpenAutofill={() => setIsAutofillOpen(true)}
+              />
+              <SectionKelasAlur data={materiForm} onChange={handleFieldChange} />
+              <SectionAktivitas data={materiForm} onChange={handleFieldChange} />
+              <SectionAsesmenOutput data={materiForm} onChange={handleFieldChange} />
+              <SectionVisualCatatan data={materiForm} onChange={handleFieldChange} />
             </div>
-
-            {showAllSections ? (
-              <div className="space-y-6">
-                <SectionIdentitas
-                  data={materiForm}
-                  onChange={handleFieldChange}
-                  onOpenAutofill={() => setIsAutofillOpen(true)}
-                />
-                <SectionKelasAlur data={materiForm} onChange={handleFieldChange} />
-                <SectionAktivitas data={materiForm} onChange={handleFieldChange} />
-                <SectionAsesmenOutput data={materiForm} onChange={handleFieldChange} />
-                <SectionVisualCatatan data={materiForm} onChange={handleFieldChange} />
-              </div>
-            ) : (
-              <div>
-                {activeTab === 0 && (
-                  <SectionIdentitas
-                    data={materiForm}
-                    onChange={handleFieldChange}
-                    onOpenAutofill={() => setIsAutofillOpen(true)}
-                  />
-                )}
-                {activeTab === 1 && <SectionKelasAlur data={materiForm} onChange={handleFieldChange} />}
-                {activeTab === 2 && <SectionAktivitas data={materiForm} onChange={handleFieldChange} />}
-                {activeTab === 3 && <SectionAsesmenOutput data={materiForm} onChange={handleFieldChange} />}
-                {activeTab === 4 && <SectionVisualCatatan data={materiForm} onChange={handleFieldChange} />}
-
-                <div className="mt-6 flex items-center justify-between pt-4 border-t-2 border-stone-200">
-                  <button
-                    type="button"
-                    disabled={activeTab === 0}
-                    onClick={() => setActiveTab((prev) => Math.max(0, prev - 1))}
-                    className="px-4 py-2 text-xs font-bold border-2 border-stone-900 rounded bg-white hover:bg-stone-100 disabled:opacity-40 transition-colors"
-                  >
-                    ← Bagian Sebelumnya
-                  </button>
-                  <div className="text-xs font-mono font-bold text-stone-500">
-                    Bagian {activeTab + 1} dari {TABS.length}
-                  </div>
-                  <button
-                    type="button"
-                    disabled={activeTab === TABS.length - 1}
-                    onClick={() => setActiveTab((prev) => Math.min(TABS.length - 1, prev + 1))}
-                    className="px-4 py-2 text-xs font-bold border-2 border-stone-900 rounded bg-[#FEF08A] hover:bg-[#fde047] disabled:opacity-40 neo-shadow-sm transition-all"
-                  >
-                    Lanjut Berikutnya →
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-5">
@@ -312,9 +232,16 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
           key={linkPanelKey}
           unit={activeUnit}
           onSave={ws.saveMateriLinks}
-          onGoToRpp={() => ws.openUnit(activeUnit.index, 'rpp')}
         />
       </main>
+
+      <StepNav
+        hint="Salin prompt ke AI, lalu tempel tautan hasilnya di panel hijau. Tautan bersifat opsional; Anda bisa lanjut kapan saja."
+        backLabel="Kembali ke ATP"
+        onBack={() => ws.goToStep('atp')}
+        nextLabel={`Lanjut ke RPP Unit ${activeUnit.nomor}`}
+        onNext={() => ws.openUnit(activeUnit.index, 'rpp')}
+      />
 
       <AutofillModal
         isOpen={isAutofillOpen}
