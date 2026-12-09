@@ -68,7 +68,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
     ],
     catatanPenerapan: {
       pedagogis: 'Gunakan pertanyaan terbuka, fasilitasi diskusi nalar kritis, dan dorong kolaborasi aktif antar murid.',
-      kemitraan: 'Libatkan orang tua, komunitas, atau dunia usaha/DUDI rekanan SMK Muhammadiyah Bawang sebagai penguji dan narasumber.',
+      kemitraan: 'Libatkan orang tua, komunitas, atau dunia usaha/DUDI rekanan sekolah sebagai penguji dan narasumber.',
       lingkunganDanDigital: 'Manfaatkan ruang belajar fleksibel (bengkel/lab standar 5S) dan teknologi digital sebagai alat eksplorasi serta publikasi.',
       asesmen: 'Nilai proses (formatif unjuk kerja), produk proyek, dan refleksi mandiri terkait dimensi Profil Lulusan (penalaran kritis, kolaborasi, kreativitas, dan komunikasi).',
     },
@@ -103,7 +103,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
     ],
     catatanPenerapan: {
       pedagogis: 'Fokus pada bimbingan terarah dan pembelajaran berkesadaran yang menumbuhkan kemandirian murid.',
-      kemitraan: 'Konsultasikan kriteria hasil produk dengan kebutuhan standar dunia kerja industri Batang.',
+      kemitraan: 'Konsultasikan kriteria hasil produk dengan kebutuhan standar dunia kerja industri setempat.',
       lingkunganDanDigital: 'Gunakan platform kolaborasi digital (Google Classroom / Drive / Spreadsheet) untuk koordinasi fase.',
       asesmen: 'Penilaian portofolio proses dan hasil akhir dengan rubrik ketercapaian tujuan pembelajaran (KKTP).',
     },
@@ -150,7 +150,7 @@ export const DEEP_LEARNING_SYNTAX_OPTIONS: SyntaxOption[] = [
     ],
     catatanPenerapan: {
       pedagogis: 'Ajukan pertanyaan pelacak mengapa dan bagaimana untuk memicu daya analisis ilmiah murid.',
-      kemitraan: 'Gunakan data kasus riil dari bengkel rekanan atau unit produksi SMK Muhammadiyah Bawang.',
+      kemitraan: 'Gunakan data kasus riil dari bengkel rekanan atau unit produksi sekolah.',
       lingkunganDanDigital: 'Eksplorasi manual book digital, video tutorial industri, dan simulator troubleshooting.',
       asesmen: 'Observasi penalaran kritis saat diskusi kelompok dan rubrik presentasi solusi.',
     },

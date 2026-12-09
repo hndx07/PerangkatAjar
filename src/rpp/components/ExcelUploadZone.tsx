@@ -177,7 +177,7 @@ export const ExcelUploadZone: React.FC<ExcelUploadZoneProps> = ({
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-            Mendukung 2 format spreadsheet terpisah untuk SMK Muhammadiyah Bawang: <strong>Format ATP (Alur Tujuan Pembelajaran)</strong> dan <strong>Format RPP Terintegrasi Lengkap</strong>.
+            Mendukung 2 format spreadsheet terpisah untuk sekolah: <strong>Format ATP (Alur Tujuan Pembelajaran)</strong> dan <strong>Format RPP Terintegrasi Lengkap</strong>.
           </p>
         </div>
 

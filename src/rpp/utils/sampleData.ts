@@ -14,37 +14,59 @@ export interface MajorSample {
   rppRows?: ExcelRppRawRow[];
 }
 
+/** Tahun pelajaran berjalan (Juli ke atas = tahun ajaran baru), mis. "2026/2027". */
+const tahunPelajaranBerjalan = (): string => {
+  const now = new Date();
+  const y = now.getFullYear();
+  return now.getMonth() >= 6 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+};
+
+/**
+ * Identitas awal KOSONG: tidak ada nama sekolah, guru, kepala sekolah, alamat, atau logo bawaan.
+ * Guru dari sekolah mana pun mengisinya sendiri lewat tombol Identitas. Bidang yang kosong
+ * tidak dicetak di dokumen.
+ */
 export const DEFAULT_SCHOOL_IDENTITY: SchoolIdentity = {
-  schoolName: 'SMK Muhammadiyah Bawang',
-  kabupaten: 'Batang',
-  provinsi: 'Jawa Tengah',
-  majelisLine1: 'MAJLIS PENDIDIKAN DASAR DAN MENENGAH',
-  majelisLine2: 'DAERAH MUHAMMADIYAH BATANG',
-  statusAkreditasi: 'TERAKREDITASI “A”',
-  alamatLengkap: 'Jl. Bawang-Sukorejo Km 01 Ds. Jlamprang Kec. Bawang Kab. Batang.',
-  email: 'smkmuhbawang@gmail.com',
-  website: 'www.smkmuhiba.sch.id',
-  kodePos: '51274',
-  telepon: '(0285) 4486909',
-  fax: '(0285) 4486899',
+  schoolName: '',
+  kabupaten: '',
+  provinsi: '',
+  majelisLine1: '',
+  majelisLine2: '',
+  statusAkreditasi: '',
+  alamatLengkap: '',
+  email: '',
+  website: '',
+  kodePos: '',
+  telepon: '',
+  fax: '',
   kategoriMapel: 'kejuruan',
-  programKeahlian: 'Akuntansi dan Keuangan Lembaga',
-  konsentrasiKeahlian: 'Akuntansi',
-  mataPelajaran: 'Praktikum Akuntansi Perusahaan Jasa, Dagang, dan Manufaktur',
+  programKeahlian: '',
+  konsentrasiKeahlian: '',
+  mataPelajaran: '',
   fase: 'F',
   kelas: 'XI',
   semester: '1 (Ganjil)',
-  tahunPelajaran: '2026/2027',
-  alokasiWaktuTotal: '54 JP',
-  namaGuru: 'Nurul Hidayati, S.E., M.Pd.',
-  nipGuru: '19870512 201203 2 003',
-  namaKepalaSekolah: 'Imam Pamungkas, S.Pd., M.Si.',
-  nipKepalaSekolah: '19750821 200501 1 008',
-  tanggalPenyusunan: '15 Juli 2026',
-  tempatPenyusunan: 'Bawang',
+  tahunPelajaran: tahunPelajaranBerjalan(),
+  alokasiWaktuTotal: '',
+  namaGuru: '',
+  nipGuru: '',
+  namaKepalaSekolah: '',
+  nipKepalaSekolah: '',
+  tanggalPenyusunan: '',
+  tempatPenyusunan: '',
   jenisIdGuru: 'NIP',
   jenisIdKepalaSekolah: 'NIP',
+  logoSekolah: '',
+  logoSumber: 'bawaan',
+  logoKode: '',
 };
+
+/**
+ * Identitas contoh lama (sekolah) yang dulu tertanam sebagai isian awal.
+ * Bila browser masih menyimpan identitas ini tanpa pernah diubah, dikosongkan otomatis.
+ */
+export const isLegacyDemoIdentity = (i?: Partial<SchoolIdentity> | null): boolean =>
+  !!i && i.schoolName === 'sekolah' && i.namaGuru === 'Nurul Hidayati, S.E., M.Pd.';
 
 export const MAJOR_SAMPLES: MajorSample[] = [
   // ================= KELOMPOK KEJURUAN =================
@@ -110,13 +132,13 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         semester: '1 (Ganjil)',
         lintasDisiplin: 'Akuntansi Keuangan, Matematika Bisnis, dan Manajemen Perkantoran',
         kesiapanPesertaDidik:
-          'Minat: Literasi finansial, spreadsheet bisnis, wirausaha. 40% Visual, 40% Auditory, 20% Kinestetik. Lingkungan: UMKM & perbengkelan sekitar Bawang, Batang.',
+          'Minat: Literasi finansial, spreadsheet bisnis, wirausaha. 40% Visual, 40% Auditory, 20% Kinestetik. Lingkungan: UMKM & perbengkelan sekitar sekolah.',
         karakteristikMateri:
           'Materi konseptual prinsip debet-kredit yang terintegrasi secara aplikatif dengan pencatatan pembukuan riil usaha dagang/jasa.',
         profilLulusan: 'Bernalar Kritis, Kreativitas, Kolaborasi, Kemandirian, Integritas',
         metodePembelajaran: 'Problem-Based Learning (PBL) berbasis dokumen transaksi otentik',
         kemitraan:
-          'Mitra DUDI: Kantor Akuntan Publik & Bank Mini SMK Muhammadiyah Bawang. Peran Ortu: Pendampingan observasi pembukuan usaha keluarga.',
+          'Mitra DUDI: Kantor Akuntan Publik & Bank Mini sekolah. Peran Ortu: Pendampingan observasi pembukuan usaha keluarga.',
         lingkunganDigital:
           'Ruang Fisik: Lab Akuntansi standar 5S. Ruang Virtual: Google Classroom & Spreadsheet Kolaboratif.',
         sintaksPendahuluan:
@@ -160,7 +182,7 @@ export const MAJOR_SAMPLES: MajorSample[] = [
         kemitraan:
           'Mitra DUDI: CV/PT Mitra Rekanan dan Software House Akuntansi. Peran Ortu: Menjaga kedisiplinan belajar komputer.',
         lingkunganDigital:
-          'Ruang Fisik: Laboratorium Komputer SMK Muhammadiyah Bawang standar K3LH. Ruang Virtual: Google Classroom.',
+          'Ruang Fisik: Laboratorium Komputer sekolah standar K3LH. Ruang Virtual: Google Classroom.',
         sintaksPendahuluan:
           '1. Guru membuka pelajaran dengan salam dan doa bersama.\n2. Guru memeriksa kehadiran dan kerapian ruang lab (budaya 5S).\n3. Guru menayangkan studi kasus perbandingan efisiensi pembukuan manual vs digital, lalu mengajukan pertanyaan pemantik: "Mengapa dunia industri beralih ke software akuntansi?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
         sintaksInti1:

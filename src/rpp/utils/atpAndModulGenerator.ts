@@ -93,7 +93,7 @@ export function parseTabelEksplorasi(rawStr?: string, defaultMateri?: string): {
 
 /**
  * Generates an ATP (Alur Tujuan Pembelajaran) matrix and segmented RPP Pendekatan Deep Learning
- * strictly matching the official format from SMK Muhammadiyah Bawang.
+ * strictly matching the official format from sekolah.
  */
 export function generatePerangkatAjar(
   rawRows: ExcelRawRow[],
@@ -683,7 +683,7 @@ export function generatePerangkatAjarFromRpp(
           lkpd: {
             nomor: `LKPD-${unitNo}`,
             judul: `LEMBAR KERJA MURID (LKPD) - ${materi.toUpperCase()}`,
-            tautan: row.tautanLkpd || 'https://docs.google.com/document/d/1sample-lkpd-smk-muhammadiyah-bawang/preview',
+            tautan: row.tautanLkpd || 'https://docs.google.com/document/d/1sample-lkpd-contoh/preview',
             embedCode: row.embedLkpd || '',
           },
           bahanBacaan: {

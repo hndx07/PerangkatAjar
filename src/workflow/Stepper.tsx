@@ -2,7 +2,7 @@ import React from 'react';
 import { School, Save } from 'lucide-react';
 import type { Workspace } from './useWorkspace';
 import type { WorkflowStep } from './types';
-import { APP_NAME, SCHOOL_SHORT } from './brand';
+import { APP_NAME } from './brand';
 
 interface StepperProps {
   ws: Workspace;
@@ -39,7 +39,7 @@ export const Stepper: React.FC<StepperProps> = ({ ws, onBeforeNavigate }) => {
   return (
     <div className="sticky top-0 z-50 px-3 sm:px-4 pt-3 no-print">
       <div className="rt-nav max-w-7xl mx-auto px-2.5 sm:px-3 py-2 flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2.5 shrink-0" title={`${APP_NAME} · ${SCHOOL_SHORT}`}>
+        <div className="flex items-center gap-2.5 shrink-0" title={APP_NAME}>
           <img src="/logo-mark.svg" alt="" width={32} height={32} className="w-8 h-8 shrink-0" />
           <div className="hidden md:block leading-none">
             <span className="block text-[15px] font-semibold tracking-tight text-neutral-900">Perangkat Ajar</span>

@@ -11,6 +11,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   DEFAULT_SCHOOL_IDENTITY,
+  isLegacyDemoIdentity,
   MAJOR_SAMPLES,
   MajorSample,
 } from '../rpp/utils/sampleData';
@@ -109,8 +110,11 @@ function readInitialState() {
   const fallback = buildDefaultState();
   try {
     const storedIdentity = loadStored<SchoolIdentity>('identity');
+    // Identitas contoh lama yang tidak pernah diubah dikosongkan otomatis (guru sekolah lain tidak
+    // perlu menghapusnya satu per satu).
+    const wasLegacyDemo = isLegacyDemoIdentity(storedIdentity);
     const identity: SchoolIdentity =
-      storedIdentity && typeof storedIdentity === 'object'
+      storedIdentity && typeof storedIdentity === 'object' && !wasLegacyDemo
         ? { ...DEFAULT_SCHOOL_IDENTITY, ...storedIdentity }
         : DEFAULT_SCHOOL_IDENTITY;
 
@@ -152,7 +156,7 @@ function readInitialState() {
 
     let customPerangkat: GeneratedPerangkatAjar | null = null;
     const storedPerangkat = loadStored<GeneratedPerangkatAjar>('perangkat');
-    if (isPerangkatValid(storedPerangkat)) {
+    if (isPerangkatValid(storedPerangkat) && !wasLegacyDemo) {
       customPerangkat = storedPerangkat;
     } else if (mode === 'rpp' && rppRows) {
       // Hasil editan tidak tersedia: susun ulang dari tabel RPP yang tersimpan
@@ -161,7 +165,11 @@ function readInitialState() {
 
     const storedModul = loadStored<ModulAjarData>('modul');
     const customModulAjar =
-      storedModul && typeof storedModul === 'object' && customPerangkat ? storedModul : null;
+      storedModul && typeof storedModul === 'object' && customPerangkat
+        ? wasLegacyDemo
+          ? { ...storedModul, identity }
+          : storedModul
+        : null;
 
     return {
       identity,
@@ -464,6 +472,12 @@ export function useWorkspace() {
     showNotification('Identitas satuan pendidikan dan guru pengampu berhasil disimpan.');
   };
 
+  // Kosongkan seluruh identitas (sekolah, guru, kepala sekolah, kop, logo) dalam satu klik
+  const handleClearIdentity = () => {
+    handleSaveIdentity({ ...DEFAULT_SCHOOL_IDENTITY });
+    showNotification('Identitas dikosongkan. Isi identitas sekolah Anda lewat tombol Identitas.');
+  };
+
   // Handle AI enrichment applied
   const handleApplyEnrichment = (enriched: ModulAjarData) => {
     setCustomModulAjar(enriched);
@@ -473,7 +487,7 @@ export function useWorkspace() {
   // Downloads
   const handleDownloadCpTemplate = (type?: 'kejuruan' | 'umum' | 'blank') => {
     downloadCpExcelTemplate(type || (identity.kategoriMapel === 'umum' ? 'umum' : 'kejuruan'));
-    showNotification('Template Excel CP resmi SMK Muhammadiyah Bawang berhasil diunduh.');
+    showNotification('Template Excel CP resmi sekolah berhasil diunduh.');
   };
 
   const handleDownloadRppTemplate = (type?: 'kejuruan' | 'umum' | 'blank') => {
@@ -709,6 +723,7 @@ export function useWorkspace() {
     handleRppRowsUpdated,
     handleSelectSample,
     handleSaveIdentity,
+    handleClearIdentity,
     handleApplyEnrichment,
     handleDownloadCpTemplate,
     handleDownloadRppTemplate,

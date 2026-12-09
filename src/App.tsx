@@ -35,6 +35,12 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  // Identitas masih kosong (pemakaian pertama): buka isian identitas otomatis, sekali saat aplikasi dibuka
+  useEffect(() => {
+    if (!ws.identity.schoolName.trim() && !ws.identity.namaGuru.trim()) ws.setIsIdentityModalOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Tautan langsung /#donasi tetap berfungsi bila alamat berubah saat aplikasi terbuka
   useEffect(() => {
     const onHash = () => setShowDonasi(window.location.hash === '#donasi');
@@ -77,6 +83,7 @@ export default function App() {
         onClose={() => ws.setIsIdentityModalOpen(false)}
         identity={ws.identity}
         onSave={ws.handleSaveIdentity}
+        onClear={ws.handleClearIdentity}
       />
       <GuidelineModal isOpen={ws.isGuidelineModalOpen} onClose={() => ws.setIsGuidelineModalOpen(false)} />
       <AiRefineModal

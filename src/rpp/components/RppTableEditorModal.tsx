@@ -875,7 +875,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
                 <Table className="w-5 h-5 text-yellow-800 shrink-0 mt-0.5" />
                 <div className="text-xs text-yellow-950">
                   <strong className="block font-bold">Tabel Hasil Eksplorasi Data & Parameter Pengamatan:</strong>
-                  Tabel ini muncul di RPP Deep Learning resmi SMK Muhammadiyah Bawang pada tahap <strong>Memahami (Bermakna - Menggembirakan)</strong>.
+                  Tabel ini muncul di RPP Deep Learning resmi sekolah pada tahap <strong>Memahami (Bermakna - Menggembirakan)</strong>.
                   Anda dapat mengubah data tabel ini secara <strong>manual</strong> (menambah baris, mengubah nilai, atau menyesuaikan header kolom), atau mengubahnya secara cepat melalui <strong>Upload File Excel (.xlsx / .csv)</strong>.
                 </div>
               </div>

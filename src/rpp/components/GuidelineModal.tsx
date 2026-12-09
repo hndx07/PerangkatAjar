@@ -27,7 +27,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
               Landasan Regulasi & Pendekatan Pedagogis
             </h3>
             <p className="text-xs text-neutral-600">
-              Kurikulum Merdeka 2024 & Kerangka Deep Learning SMK Muhammadiyah Bawang
+              Kurikulum Merdeka 2024 & Kerangka Deep Learning sekolah
             </p>
           </div>
         </div>
@@ -86,7 +86,7 @@ export const GuidelineModal: React.FC<GuidelineModalProps> = ({ isOpen, onClose 
                 <strong>Panduan Asesmen Murid dalam Layanan Bimbingan & Konseling:</strong> Identifikasi profil kebutuhan murid (need assessment) awal secara komprehensif.
               </li>
               <li>
-                <strong>Format ATP & Modul Ajar Resmi:</strong> Standar format matriks beralur terintegrasi dengan identitas tetap <strong>SMK Muhammadiyah Bawang, Batang</strong>.
+                <strong>Format ATP & Modul Ajar Resmi:</strong> Standar format matriks beralur terintegrasi dengan identitas tetap <strong>sekolah, Batang</strong>.
               </li>
             </ul>
           </div>

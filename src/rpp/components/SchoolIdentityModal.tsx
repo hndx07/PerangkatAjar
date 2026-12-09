@@ -1,17 +1,15 @@
 import React from 'react';
-import { X, Check, School, User, Calendar, UploadCloud, Link2, Trash2 } from 'lucide-react';
+import { X, Check, School, User, Calendar, UploadCloud, Link2, Trash2, ImageOff } from 'lucide-react';
 import { SchoolIdentity } from '../types';
-import {
-  DEFAULT_SCHOOL_LOGO_URL,
-  extractLogoSource,
-  fileToLogoDataUrl,
-} from '../utils/logo';
+import { extractLogoSource, fileToLogoDataUrl } from '../utils/logo';
 
 interface SchoolIdentityModalProps {
   isOpen: boolean;
   onClose: () => void;
   identity: SchoolIdentity;
   onSave: (updated: SchoolIdentity) => void;
+  /** Kosongkan seluruh identitas (sekolah, guru, kepala sekolah, kop, logo). */
+  onClear?: () => void;
 }
 
 type LogoMode = 'bawaan' | 'unggah' | 'url';
@@ -82,6 +80,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
   onClose,
   identity,
   onSave,
+  onClear,
 }) => {
   const [formData, setFormData] = React.useState<SchoolIdentity>(identity);
   const [logoText, setLogoText] = React.useState(identity.logoKode ?? '');
@@ -163,7 +162,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
     e.preventDefault();
     let result = formData;
     if (mode === 'url' && logoText.trim() && !formData.logoSekolah) {
-      setLogoError(logoError || 'Logo dari URL/kode embed belum terbaca. Perbaiki atau pilih logo bawaan.');
+      setLogoError(logoError || 'Logo dari URL/kode embed belum terbaca. Perbaiki atau pilih Tanpa logo.');
       return;
     }
     if (mode === 'unggah' && !formData.logoSekolah) {
@@ -187,7 +186,17 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
     </button>
   );
 
-  const effectiveLogo = formData.logoSekolah || DEFAULT_SCHOOL_LOGO_URL;
+  const effectiveLogo = formData.logoSekolah || '';
+
+  const handleClear = () => {
+    if (!onClear) return;
+    const ok = window.confirm(
+      'Kosongkan semua identitas (sekolah, guru, kepala sekolah, kop surat, dan logo)?\n\nData ATP dan RPP tidak ikut terhapus.'
+    );
+    if (!ok) return;
+    onClear();
+    onClose();
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs no-print">
@@ -239,21 +248,25 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
 
             <div className="flex items-center gap-3">
               <div className="w-20 h-20 shrink-0 border-2 border-black rounded-lg bg-white flex items-center justify-center overflow-hidden">
-                <img
-                  src={effectiveLogo}
-                  alt="Pratinjau logo sekolah"
-                  className="max-w-full max-h-full object-contain"
-                  referrerPolicy="no-referrer"
-                  onError={() => setPreviewBroken(true)}
-                />
+                {effectiveLogo ? (
+                  <img
+                    src={effectiveLogo}
+                    alt="Pratinjau logo sekolah"
+                    className="max-w-full max-h-full object-contain"
+                    referrerPolicy="no-referrer"
+                    onError={() => setPreviewBroken(true)}
+                  />
+                ) : (
+                  <ImageOff className="w-6 h-6 text-neutral-400" aria-label="Tanpa logo" />
+                )}
               </div>
               <div className="text-[11px] text-neutral-600 leading-snug">
                 {previewBroken ? (
                   <span className="font-bold text-red-700">
-                    Gambar tidak dapat dimuat dari alamat ini. Dokumen akan memakai logo bawaan.
+                    Gambar tidak dapat dimuat dari alamat ini. Dokumen dicetak tanpa logo.
                   </span>
                 ) : mode === 'bawaan' ? (
-                  'Memakai logo bawaan.'
+                  'Tanpa logo. Kop surat dan watermark dicetak tanpa gambar.'
                 ) : mode === 'unggah' ? (
                   'Logo unggahan Anda. Tersimpan di peramban ini (localStorage) dan tidak dikirim ke server.'
                 ) : (
@@ -263,7 +276,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              {modeBtn('bawaan', 'Bawaan', <School className="w-3.5 h-3.5" />)}
+              {modeBtn('bawaan', 'Tanpa logo', <ImageOff className="w-3.5 h-3.5" />)}
               {modeBtn('unggah', 'Unggah', <UploadCloud className="w-3.5 h-3.5" />)}
               {modeBtn('url', 'URL / Embed', <Link2 className="w-3.5 h-3.5" />)}
             </div>
@@ -444,7 +457,7 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
                 label="Tempat Penetapan (tanda tangan)"
                 value={formData.tempatPenyusunan ?? ''}
                 onChange={(v) => set('tempatPenyusunan', v)}
-                placeholder="Misal: Bawang"
+                placeholder="Misal: nama kota atau kecamatan"
               />
             </div>
           </div>
@@ -489,7 +502,18 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t-2 border-black">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t-2 border-black">
+            {onClear && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="neo-btn px-3 py-2 bg-white hover:bg-rose-100 text-rose-800 text-xs font-bold rounded-lg flex items-center gap-1.5 mr-auto"
+                title="Hapus semua isian identitas sekaligus"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus identitas</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

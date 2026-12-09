@@ -317,3 +317,101 @@
     overflow: visible !important;
   }
 }
+
+/* ==========================================================================
+   CETAK BERSIH: hanya dokumen yang tercetak. Tanpa bilah web, tombol, bayangan,
+   garis bingkai kartu, scrollbar, ataupun ruang kosong di kiri dan kanan.
+   ========================================================================== */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Kerangka aplikasi tidak boleh menambah tinggi, lebar, atau margin saat cetak */
+  .rt-skin {
+    display: block !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .rt-skin main {
+    display: block !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .rt-skin main > * {
+    margin: 0 !important;
+  }
+
+  /* Elemen yang melayang di layar (bilah atas/bawah, notifikasi, dialog) tidak ikut tercetak */
+  .sticky,
+  .fixed,
+  footer,
+  nav,
+  dialog,
+  [role='dialog'],
+  [role='status'] {
+    display: none !important;
+  }
+
+  /* Pembungkus pratinjau: tanpa gulir dan tanpa margin */
+  .rt-preview-scroll {
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Kertas: lebar penuh area cetak, tanpa bingkai kartu, sudut bulat, bayangan, atau padding */
+  .rt-paper,
+  .rt-preview-scroll .rt-paper {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .rt-paper .overflow-x-auto,
+  .rt-paper .overflow-auto,
+  .rt-paper .overflow-hidden:not(.rt-watermark) {
+    overflow: visible !important;
+  }
+
+  /* Bayangan "neo" dan sudut bulat dari tampilan web dilepas di dalam dokumen */
+  .rt-paper *,
+  .rt-paper *::before,
+  .rt-paper *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Watermark diulang di tengah setiap halaman */
+  .rt-watermark {
+    position: fixed !important;
+    inset: 0 !important;
+    display: flex !important;
+  }
+
+  /* Tanpa scrollbar dan tanpa alamat tautan yang ikut dicetak */
+  * {
+    scrollbar-width: none !important;
+  }
+  *::-webkit-scrollbar {
+    display: none !important;
+  }
+  a[href]::after {
+    content: none !important;
+  }
+}

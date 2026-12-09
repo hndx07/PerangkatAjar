@@ -361,8 +361,8 @@ export function downloadAtpExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
   let sampleDataRows: any[][] = [];
 
   if (type === 'umum') {
-    templateTitle = 'FORMAT EXCEL ATP MAPEL NORMATIF-ADAPTIF / UMUM - SMK MUHAMMADIYAH BAWANG, BATANG';
-    filename = 'Template_ATP_Mapel_Umum_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL ATP MAPEL NORMATIF-ADAPTIF / UMUM';
+    filename = 'Template_ATP_Mapel_Umum.xlsx';
     sampleDataRows = [
       [
         1,
@@ -405,16 +405,16 @@ export function downloadAtpExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
       ],
     ];
   } else if (type === 'blank') {
-    templateTitle = 'FORMAT EXCEL ATP KOSONG SIAP INPUT - SMK MUHAMMADIYAH BAWANG, BATANG';
-    filename = 'Format_ATP_Kosong_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL ATP KOSONG SIAP INPUT';
+    filename = 'Format_ATP_Kosong.xlsx';
     sampleDataRows = [
       [1, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
       [2, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
       [3, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
     ];
   } else {
-    templateTitle = 'FORMAT EXCEL ATP MAPEL KEJURUAN (AKL & TSM) - SMK MUHAMMADIYAH BAWANG, BATANG';
-    filename = 'Template_ATP_Kejuruan_AKL_TSM_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL ATP MAPEL KEJURUAN (AKL & TSM)';
+    filename = 'Template_ATP_Kejuruan_AKL_TSM.xlsx';
     sampleDataRows = [
       [
         1,
@@ -483,7 +483,7 @@ export function downloadAtpExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
     { wch: 35 },
   ];
 
-  XLSX.utils.book_append_sheet(wb, ws, 'Format_ATP_SMK_Bawang');
+  XLSX.utils.book_append_sheet(wb, ws, 'Format_ATP');
   XLSX.writeFile(wb, filename);
 }
 
@@ -502,8 +502,8 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
   let sampleRows: any[][] = [];
 
   if (type === 'umum') {
-    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL UMUM) - SMK MUHAMMADIYAH BAWANG';
-    filename = 'Template_RPP_DeepLearning_Mapel_Umum_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL UMUM)';
+    filename = 'Template_RPP_DeepLearning_Mapel_Umum.xlsx';
     sampleRows = [
       [
         1,
@@ -517,7 +517,7 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
         'XI',
         '1 (Ganjil)',
         'Bahasa Inggris Bisnis dan Pelayanan Konsumen',
-        'Minat: Percakapan interaktif, video roleplay, media sosial. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: Sekitar Bawang & Batang.',
+        'Minat: Percakapan interaktif, video roleplay, media sosial. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: Sekitar sekolah.',
         'Materi konseptual mengenai etika komunikasi profesional dan aplikatif berupa simulasi percakapan di tempat kerja secara langsung.',
         'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Komunikasi',
         'Problem-Based Learning (PBL) dan Roleplay Simulation terstruktur',
@@ -541,8 +541,8 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
       ],
     ];
   } else if (type === 'blank') {
-    templateTitle = 'FORMAT EXCEL RPP TERINTEGRASI KOSONG SIAP INPUT - SMK MUHAMMADIYAH BAWANG';
-    filename = 'Format_RPP_Terintegrasi_Kosong_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL RPP TERINTEGRASI KOSONG SIAP INPUT';
+    filename = 'Format_RPP_Terintegrasi_Kosong.xlsx';
     sampleRows = [
       [
         1, '', '', '', '', '', 12, 'F', 'XI', '1 (Ganjil)',
@@ -552,8 +552,8 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
       ],
     ];
   } else {
-    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL KEJURUAN AKL/TSM) - SMK MUHAMMADIYAH BAWANG';
-    filename = 'Template_RPP_DeepLearning_Kejuruan_AKL_TSM_SMK_Muhammadiyah_Bawang.xlsx';
+    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL KEJURUAN AKL/TSM)';
+    filename = 'Template_RPP_DeepLearning_Kejuruan_AKL_TSM.xlsx';
     sampleRows = [
       [
         1,
@@ -567,11 +567,11 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
         'XI',
         '1 (Ganjil)',
         'Akuntansi Keuangan, Matematika Bisnis, dan Manajemen Perkantoran',
-        'Minat: Literasi finansial, spreadsheet akuntansi, wirausaha. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: UMKM & Lembaga Keuangan sekitar Bawang, Batang.',
+        'Minat: Literasi finansial, spreadsheet akuntansi, wirausaha. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: UMKM & Lembaga Keuangan sekitar sekolah.',
         'Materi konseptual prinsip debet-kredit yang terintegrasi secara aplikatif dengan pencatatan pembukuan riil usaha dagang/jasa.',
         'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Integritas',
         'Problem-Based Learning (PBL) berbasis dokumen transaksi otentik',
-        'Mitra DUDI: Kantor Akuntan Publik & Bank Mini SMK Muhammadiyah Bawang. Peran Ortu: Pendampingan observasi pencatatan keuangan usaha di rumah.',
+        'Mitra DUDI: Kantor Akuntan Publik & Bank Mini sekolah. Peran Ortu: Pendampingan observasi pencatatan keuangan usaha di rumah.',
         'Ruang Fisik: Lab Akuntansi / Bengkel Kejuruan berstandar 5S. Ruang Virtual: Google Classroom & Spreadsheet Kolaboratif.',
         'Google Classroom, Spreadsheet Keuangan / Software Komputer Akuntansi, LCD Proyektor',
         '1. Guru membuka pelajaran dengan salam, doa, dan mengajak murid berkesadaran.\n2. Guru memeriksa kehadiran serta kesiapan fisik dan mental murid.\n3. Guru menampilkan kuitansi dan faktur bermasalah, lalu mengajukan pertanyaan pemantik nalar kritis: "Apa dampak bagi pemilik usaha bila dokumen ini salah catat?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
@@ -606,7 +606,7 @@ export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = '
         'Penalaran Kritis, Kemandirian, Kreativitas, Teliti',
         'Project-Based Learning (PjBL) simulasi pendirian pembukuan digital perusahaan',
         'Mitra DUDI: CV/PT Mitra Rekanan dan Software House Akuntansi. Peran Ortu: Menjaga kedisiplinan belajar komputer.',
-        'Ruang Fisik: Laboratorium Komputer SMK Muhammadiyah Bawang ber-AC dan berstandar K3LH. Ruang Virtual: Google Classroom.',
+        'Ruang Fisik: Laboratorium Komputer sekolah ber-AC dan berstandar K3LH. Ruang Virtual: Google Classroom.',
         'Software Komputer Akuntansi, Aplikasi Spreadsheet Google Sheets / Excel, Cloud Drive',
         '1. Guru membuka pelajaran dengan salam dan doa bersama.\n2. Guru memeriksa kehadiran dan kerapian ruang lab (budaya 5S).\n3. Guru menayangkan studi kasus perbandingan efisiensi pembukuan manual vs digital, lalu mengajukan pertanyaan pemantik: "Mengapa dunia industri saat ini beralih total ke software akuntansi?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
         'Meaningful Learning: Murid membuka lembar profil usaha dagang "Batang Sejahtera" dan mengikuti demonstrasi guru dalam membuat data baru perusahaan, menentukan periode akuntansi 13 bulan, serta menyusun struktur akun.',
@@ -660,7 +660,7 @@ export function exportAtpToExcel(atpList: AlurTujuanPembelajaranItem[], identity
 
   const rows = [
     ['ALUR TUJUAN PEMBELAJARAN (ATP) - KURIKULUM MERDEKA'],
-    ['SMK MUHAMMADIYAH BAWANG, BATANG'],
+    [(identity.schoolName || '').toUpperCase()],
     [],
     ['Kategori Mapel', ':', identity.kategoriMapel === 'umum' ? 'Normatif-Adaptif (Mata Pelajaran Umum)' : 'Kejuruan (Mata Pelajaran Produktif)'],
     ['Program Keahlian', ':', identity.programKeahlian],
@@ -710,9 +710,9 @@ export function exportAtpToExcel(atpList: AlurTujuanPembelajaranItem[], identity
     { wch: 40 },
   ];
 
-  XLSX.utils.book_append_sheet(wb, ws, 'ATP_SMK_Bawang');
+  XLSX.utils.book_append_sheet(wb, ws, 'ATP');
   const safeSubject = identity.mataPelajaran.replace(/[^a-zA-Z0-9]/g, '_');
-  XLSX.writeFile(wb, `ATP_${safeSubject}_SMK_Muhammadiyah_Bawang_${identity.tahunPelajaran.replace('/', '-')}.xlsx`);
+  XLSX.writeFile(wb, `ATP_${safeSubject}_${identity.tahunPelajaran.replace('/', '-')}.xlsx`);
 }
 
 /** Tautan bawaan generator yang bukan tautan sungguhan; tidak ikut diekspor. */

@@ -31,7 +31,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
       if (type === 'batang_industry') {
         updated.komponenInti.deepLearningApproach.meaningfulLearning.koneksiIndustri = [
           'Kunjungan dan studi kasus lapangan di Kawasan Industri Terpadu Batang (KITB) dan PLTU Batang.',
-          'Penerapan standar operasional bengkel/lab mitra resmi SMK Muhammadiyah Bawang di wilayah Batang dan Pekalongan.',
+          'Penerapan standar operasional bengkel/lab mitra resmi sekolah di wilayah Batang dan Pekalongan.',
           'Penyesuaian spesifikasi produk dengan standar vendor industri manufaktur dan teknologi terdekat.',
         ];
         updated.komponenInti.pemahamanBermakna.push(
@@ -116,7 +116,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
               AI Refiner & Pedagogical Enricher
             </h3>
             <p className="text-xs text-neutral-600">
-              Pengayaan Cerdas Modul Ajar Deep Learning SMK Muhammadiyah Bawang
+              Pengayaan Cerdas Modul Ajar Deep Learning sekolah
             </p>
           </div>
         </div>

@@ -9,7 +9,6 @@ import { CheckCircle2, CheckSquare, Square, Printer, Info, Edit3, Code2, Externa
 import { ReadableColumnPoints } from './ReadableColumnPoints';
 import { FormattedInstruction } from './FormattedInstruction';
 import { getLangkahKegiatanAwal } from '../utils/kegiatanAwal';
-import { DEFAULT_SCHOOL_LOGO_URL, DEFAULT_WATERMARK_URL } from '../utils/logo';
 
 /** Jumlah baris kosong pada tabel rekap Lampiran 4 (diisi tangan setelah dicetak). */
 const JUMLAH_BARIS_REKAP = 30;
@@ -37,11 +36,11 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   watermarkOpacity = 0.5,
   onOpenRppEditor,
 }) => {
-  // Logo kop & watermark mengikuti identitas; bila alamatnya rusak, jatuh ke logo bawaan
+  // Logo kop & watermark mengikuti identitas. Tanpa logo (atau alamat rusak) = dicetak tanpa gambar
   const [brokenLogo, setBrokenLogo] = React.useState<string | null>(null);
   const customLogo = identity.logoSekolah && identity.logoSekolah !== brokenLogo ? identity.logoSekolah : '';
-  const schoolLogoUrl = customLogo || DEFAULT_SCHOOL_LOGO_URL;
-  const watermarkUrl = customLogo || DEFAULT_WATERMARK_URL;
+  const schoolLogoUrl = customLogo;
+  const watermarkUrl = customLogo;
 
   // Bidang identitas yang tidak diisi (kosong atau "-") tidak ditampilkan di dokumen
   const terisi = (v?: string | null): boolean => !!v && v.trim() !== '' && v.trim() !== '-';
@@ -83,15 +82,17 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
   const renderKopSurat = () => (
     <div className="border-b-[3px] border-black pb-2 text-center mb-5 page-break-inside-avoid">
       <div className="flex items-center justify-between gap-4">
-        <div className="w-24 h-24 shrink-0 flex items-center justify-center">
-          <img
-            src={schoolLogoUrl}
-            alt={`Logo ${identity.schoolName}`}
-            className="w-20 h-20 object-contain"
-            referrerPolicy="no-referrer"
-            onError={() => identity.logoSekolah && setBrokenLogo(identity.logoSekolah)}
-          />
-        </div>
+        {schoolLogoUrl && (
+          <div className="w-24 h-24 shrink-0 flex items-center justify-center">
+            <img
+              src={schoolLogoUrl}
+              alt={`Logo ${identity.schoolName}`}
+              className="w-20 h-20 object-contain"
+              referrerPolicy="no-referrer"
+              onError={() => identity.logoSekolah && setBrokenLogo(identity.logoSekolah)}
+            />
+          </div>
+        )}
 
         <div className="flex-1 text-center font-sans">
           {terisi(identity.majelisLine1) && (
@@ -1359,19 +1360,21 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
 
   return (
     <div className="rt-paper relative bg-white rounded-xl p-4 sm:p-8 md:p-10 mx-auto max-w-7xl border border-[#e5e0da] shadow-[0_6px_24px_rgba(0,0,0,0.05)] print-container overflow-hidden">
-      {/* Background Watermark (with configurable opacity) */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
-        style={{ opacity: watermarkOpacity }}
-        aria-hidden="true"
-      >
-        <img
-          src={watermarkUrl}
-          alt={`Watermark ${identity.schoolName}`}
-          className="w-[550px] h-[550px] object-contain select-none max-w-none transform -rotate-12"
-          referrerPolicy="no-referrer"
-        />
-      </div>
+      {/* Background Watermark (hanya bila logo diisi; saat cetak diulang di setiap halaman) */}
+      {watermarkUrl && (
+        <div
+          className="rt-watermark pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+          style={{ opacity: watermarkOpacity }}
+          aria-hidden="true"
+        >
+          <img
+            src={watermarkUrl}
+            alt=""
+            className="w-[550px] h-[550px] object-contain select-none max-w-none transform -rotate-12"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+      )}
 
       <div className="relative z-10 space-y-10">
         {/* DOKUMEN 1: ALUR TUJUAN PEMBELAJARAN (ATP) */}

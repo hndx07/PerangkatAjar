@@ -26,10 +26,10 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onOpenDonasi }) => (
       <button
         type="button"
         onClick={onOpenDonasi}
-        className="inline-flex items-center gap-2 text-xs font-mono tracking-wide uppercase text-white min-h-10 px-1 hover:text-[#38BDF8]"
+        className="rt-btn rt-btn-primary !font-mono !text-xs tracking-wide uppercase shrink-0 self-start md:self-auto"
       >
-        <Heart className="w-3.5 h-3.5 text-[#ff6a3d]" aria-hidden="true" />
-        Free to donate <span className="text-[#38BDF8]">→</span>
+        <Heart className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+        Free to donate <span aria-hidden="true">→</span>
       </button>
     </div>
   </footer>

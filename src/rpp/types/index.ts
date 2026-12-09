@@ -94,9 +94,9 @@ export interface SchoolIdentity {
   jenisIdGuru?: 'NBM' | 'NIP';
   jenisIdKepalaSekolah?: 'NBM' | 'NIP';
   tanggalPenyusunan: string;
-  /** Tempat penyusunan pada tanda tangan (mis. "Bawang"). Kosong/tidak ada = "Bawang". */
+  /** Tempat penyusunan pada tanda tangan (mis. "Batang"). Kosong = tidak dicetak. */
   tempatPenyusunan?: string;
-  /** Alamat gambar logo sekolah (URL atau data URI) untuk kop & watermark. Kosong = logo bawaan. */
+  /** Alamat gambar logo sekolah (URL atau data URI) untuk kop & watermark. Kosong = tanpa logo. */
   logoSekolah?: string;
   /** Asal logo yang dipilih pengguna. */
   logoSumber?: 'bawaan' | 'unggah' | 'url';
