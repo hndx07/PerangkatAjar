@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Wand2, Check, RefreshCw } from 'lucide-react';
 import { ModulAjarData, SchoolIdentity } from '../types';
+import { isSmk } from '../utils/jenjang';
 
 interface AiRefineModalProps {
   isOpen: boolean;
@@ -127,6 +128,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
             Pilihan Modifikasi Cepat (1-Klik):
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {isSmk(identity) && (
             <button
               onClick={() => handleApplyQuickEnhancement('batang_industry')}
               className="neo-btn p-3 bg-white hover:bg-amber-100 text-left rounded-xl border-2 border-black"
@@ -139,6 +141,7 @@ export const AiRefineModal: React.FC<AiRefineModalProps> = ({
                 Koneksikan proyek ke industri terpadu Batang dan PLTU.
               </p>
             </button>
+            )}
 
             <button
               onClick={() => handleApplyQuickEnhancement('gamification')}

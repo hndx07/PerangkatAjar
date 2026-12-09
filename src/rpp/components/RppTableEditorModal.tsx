@@ -26,8 +26,6 @@ import {
   SyntaxOption,
 } from '../utils/deepLearningSyntax';
 import {
-  downloadTabelEksplorasiTemplate,
-  parseTabelEksplorasiFile,
 } from '../utils/excelParser';
 
 interface RppTableEditorModalProps {
@@ -225,36 +223,6 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
     }
     updated.rppFormat.pengalamanBelajar.kegiatanInti.memahamiBermaknaMenggembirakan.tabelEksplorasi = tbl;
     setEditedModul(updated);
-  };
-
-  const handleDownloadTemplateTabel = () => {
-    downloadTabelEksplorasiTemplate(currentTable.judul, currentTable.kolom[0], currentTable.kolom[1], currentTable.data);
-    setUploadSuccess('Template Excel (.xlsx) untuk Tabel Eksplorasi berhasil diunduh.');
-    setTimeout(() => setUploadSuccess(null), 3500);
-  };
-
-  const handleUploadTabelEksplorasi = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      setUploadError(null);
-      const parsed = await parseTabelEksplorasiFile(file);
-      const updated = JSON.parse(JSON.stringify(editedModul));
-      updated.rppFormat.pengalamanBelajar.kegiatanInti.memahamiBermaknaMenggembirakan.tabelEksplorasi = {
-        judul: parsed.judul || currentTable.judul,
-        kolom: parsed.kolom,
-        data: parsed.data,
-      };
-      setEditedModul(updated);
-      setUploadSuccess(`Berhasil mengunggah file Excel "${file.name}": Memuat ${parsed.data.length} baris data eksplorasi.`);
-      setTimeout(() => setUploadSuccess(null), 4000);
-    } catch (err: any) {
-      setUploadError(err.message || 'Gagal membaca file Excel tabel eksplorasi.');
-    } finally {
-      if (tableFileInputRef.current) {
-        tableFileInputRef.current.value = '';
-      }
-    }
   };
 
   const handleApplyTablePreset = (presetKey: 'akl' | 'tsm' | 'rpl' | 'umum') => {
@@ -882,46 +850,15 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
 
               {/* Action Toolbar: Excel Upload, Download Template, and Quick Presets */}
               <div className="border-2 border-black rounded-xl p-4 bg-white shadow-[3px_3px_0px_#000] space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
-                  <div>
-                    <h4 className="font-display font-black text-sm uppercase text-neutral-900 flex items-center gap-2">
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
-                      <span>Opsi Ubah Melalui Excel (.xlsx)</span>
-                    </h4>
-                    <p className="text-[11px] text-neutral-600">
-                      Unduh template, isi dengan Microsoft Excel / WPS / Google Sheets, lalu unggah kembali ke sini.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {/* Hidden file input */}
-                    <input
-                      ref={tableFileInputRef}
-                      type="file"
-                      accept=".xlsx,.xls,.csv"
-                      onChange={handleUploadTabelEksplorasi}
-                      className="hidden"
-                    />
-
-                    {/* Download Template Button */}
-                    <button
-                      onClick={handleDownloadTemplateTabel}
-                      className="neo-btn px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-black text-xs font-bold rounded-lg border border-black flex items-center gap-1.5 shadow-[1px_1px_0px_#000]"
-                      title="Unduh Template Excel Tabel Eksplorasi"
-                    >
-                      <Download className="w-3.5 h-3.5 text-blue-800" />
-                      <span>Unduh Template Excel (.xlsx)</span>
-                    </button>
-
-                    {/* Upload Excel Button */}
-                    <button
-                      onClick={() => tableFileInputRef.current?.click()}
-                      className="neo-btn px-3.5 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-black rounded-lg border-2 border-black flex items-center gap-1.5 shadow-[2px_2px_0px_#000]"
-                    >
-                      <UploadCloud className="w-4 h-4 text-black" />
-                      <span>Unggah File Excel Tabel</span>
-                    </button>
-                  </div>
+                <div className="border-b border-black/10 pb-3">
+                  <h4 className="font-display font-black text-sm uppercase text-neutral-900 flex items-center gap-2">
+                    <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+                    <span>Isi tabel lewat Excel</span>
+                  </h4>
+                  <p className="text-[11px] text-neutral-600">
+                    Tabel eksplorasi ada di kolom &quot;Tabel Hasil Eksplorasi&quot; pada template Excel tunggal (Langkah 1).
+                    Isi di sana lalu unggah, atau sunting tabelnya langsung di bawah ini.
+                  </p>
                 </div>
 
                 {/* Quick Presets by Major */}
@@ -1360,7 +1297,7 @@ export const RppTableEditorModal: React.FC<RppTableEditorModalProps> = ({
               <div className="border border-dashed border-black rounded-xl bg-white p-3 text-xs text-neutral-700">
                 <span className="font-black text-neutral-900">Lampiran 4 (rekap nilai murid)</span> dicetak sebagai tabel
                 kosong untuk diisi tangan, jadi tidak perlu diisi di sini. Unggah gambar atau thumbnail video di
-                Langkah 3 halaman RPP, bagian Media Lampiran.
+                Langkah 2 halaman RPP, bagian Media Lampiran.
               </div>
             </div>
           )}

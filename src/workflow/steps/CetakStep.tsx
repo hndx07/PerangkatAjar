@@ -28,7 +28,7 @@ export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
       <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-12">
         <div className="rt-card p-6 text-center space-y-3">
           <h2 className="font-semibold text-xl">Belum ada dokumen untuk dicetak</h2>
-          <p className="text-sm text-neutral-600">Unggah Excel atau pilih contoh data di Langkah 1 terlebih dahulu.</p>
+          <p className="text-sm text-neutral-600">Isi identitas dan unggah Excel ATP dan RPP di Langkah 1 terlebih dahulu.</p>
           <button type="button" onClick={() => ws.goToStep('atp')} className="rt-btn rt-btn-primary">
             Ke Langkah 1: ATP
           </button>
@@ -125,7 +125,7 @@ export const CetakStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
       </main>
 
       <StepNav
-        hint="Periksa preview di atas. Ada yang perlu diubah? Kembali ke Langkah 3 atau Langkah 2."
+        hint="Periksa preview di atas. Ada yang perlu diubah? Kembali ke Langkah 2 (RPP) atau Langkah 3 (Materi, opsional)."
         backLabel="Kembali ke RPP"
         onBack={() => ws.goToStep('rpp')}
         nextLabel={labelCetak}

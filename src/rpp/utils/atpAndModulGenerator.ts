@@ -7,6 +7,10 @@ import {
   GeneratedPerangkatAjar,
 } from '../types';
 import { buildLangkahKegiatanAwal, defaultLangkahKegiatanAwal } from './kegiatanAwal';
+import { isSmk, mitraBawaan } from './jenjang';
+
+/** Pilih teks sesuai jenjang: kalimat vokasi (SMK) atau kalimat umum (SD, SMP, SMA). */
+const pilih = (identity: SchoolIdentity, smk: string, umum: string): string => (isSmk(identity) ? smk : umum);
 
 /**
  * Helper to parse exploration table string from Excel or manual input
@@ -104,7 +108,7 @@ export function generatePerangkatAjar(
 
   rawRows.forEach((row, index) => {
     const elemen = row.elemen || `Elemen ${index + 1}`;
-    const cp = row.capaianPembelajaran || 'Murid mampu memahami dan menerapkan kompetensi dasar secara profesional.';
+    const cp = row.capaianPembelajaran || 'Murid mampu memahami dan menerapkan kompetensi dasar dengan baik.';
     const materi = row.materi || 'Materi Pokok';
     const jp = typeof row.jp === 'number' ? row.jp : parseInt(String(row.jp || '12'), 10) || 12;
 
@@ -166,7 +170,7 @@ export function generatePerangkatAjar(
     const secondTopic = subTopics.length > 1 ? subTopics.slice(1).join(', ') : `${materi} dalam aplikasi nyata`;
     const tp2Code = `${index + 1}.2`;
     const kompetensi2 = ['Mempraktikkan', 'Menguji / Troubleshooting', 'Mengevaluasi hasil'];
-    const tp2 = `Murid mampu mempraktikkan, merancang, dan menguji ${secondTopic} dengan mematuhi keselamatan kerja K3LH serta berkolaborasi secara kreatif dalam tim kerja.`;
+    const tp2 = `Murid mampu mempraktikkan, merancang, dan menguji ${secondTopic} dengan ${pilih(identity, 'mematuhi keselamatan kerja K3LH', 'mematuhi aturan keselamatan')} serta berkolaborasi secara kreatif dalam tim.`;
     const atp2 = `Merancang lembar kerja/job sheet, melaksanakan praktik hands-on ${secondTopic}, menguji fungsionalitas, memecahkan kendala (troubleshooting), serta menyusun laporan hasil kerja.`;
 
     atpList.push({
@@ -359,7 +363,7 @@ export function generatePerangkatAjarFromRpp(
   rppRows.forEach((row, index) => {
     const unitNo = index + 1;
     const elemen = row.elemen || `Elemen ${unitNo}`;
-    const cp = row.capaianPembelajaran || 'Murid memahami dan menerapkan kompetensi dasar secara profesional.';
+    const cp = row.capaianPembelajaran || 'Murid memahami dan menerapkan kompetensi dasar dengan baik.';
     const materi = row.materi || `Materi Pokok Unit ${unitNo}`;
     const jpNum = typeof row.jp === 'number' ? row.jp : parseInt(String(row.jp || '12'), 10) || 12;
 
@@ -421,7 +425,7 @@ export function generatePerangkatAjarFromRpp(
           .filter(Boolean)
       : [
           `Memahami prinsip kerja, konsep fundamental, dan batasan operasional ${materi}.`,
-          `Menganalisis, merancang, dan menguji pemecahan masalah ${materi} secara presisi sesuai standar SOP.`,
+          `Menganalisis, merancang, dan menguji pemecahan masalah ${materi} secara cermat dan sesuai prosedur.`,
         ];
 
     const rppData: ModulAjarData = {
@@ -442,7 +446,7 @@ export function generatePerangkatAjarFromRpp(
         perencanaanMendalam: {
           identifikasi: {
             kesiapanPesertaDidik: {
-              minat: kes.minat || 'Literasi teknologi terapan, sistem perbengkelan/bisnis finansial, wirausaha, sosial media.',
+              minat: kes.minat || pilih(identity, 'Literasi teknologi terapan, sistem perbengkelan/bisnis finansial, wirausaha, sosial media.', 'Permainan, media sosial, kegiatan kreatif, dan teknologi sehari-hari.'),
               caraBelajar: kes.gaya || 'Beragam (visual, auditori, kinestetik); pembelajaran disesuaikan melalui diferensiasi.',
               lingkunganTempatTinggal: kes.lingkungan || `Beragam; murid tinggal di sekitar ${identity.kabupaten}.`,
             },
@@ -453,7 +457,7 @@ export function generatePerangkatAjarFromRpp(
                 `Mendorong Murid berpikir abstrak, kritis, dan memahami cara menganalisis serta memecahkan problem ${materi}.`,
               ],
               sifatMateri: {
-                konseptualDanAplikatif: row.karakteristikMateri || 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan dunia kerja industri.',
+                konseptualDanAplikatif: row.karakteristikMateri || pilih(identity, 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan dunia kerja industri.', 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan lingkungan sekitar.'),
                 kemampuanBerpikirIlmiah: 'Mendorong Murid untuk mengamati, menganalisis, dan menyelesaikan masalah secara metodis.',
               },
             },
@@ -470,22 +474,22 @@ export function generatePerangkatAjarFromRpp(
           },
           desainPembelajaran: {
             capaianPembelajaran: cp,
-            lintasDisiplinIlmu: row.lintasDisiplin || `${identity.mataPelajaran} dan Kejuruan Terkait`,
+            lintasDisiplinIlmu: row.lintasDisiplin || pilih(identity, `${identity.mataPelajaran} dan Kejuruan Terkait`, `${identity.mataPelajaran} dan Mata Pelajaran Terkait`),
             tujuanPembelajaran: parsedTpList,
             topikKontekstual: [materi],
             kerangkaPembelajaran: {
               praktikPedagogik: {
-                pbl: row.metodePembelajaran || 'Problem-Based Learning (PBL): Murid menyelesaikan masalah kontekstual nyata di tempat kerja/bengkel.',
+                pbl: row.metodePembelajaran || pilih(identity, 'Problem-Based Learning (PBL): Murid menyelesaikan masalah kontekstual nyata di tempat kerja/bengkel.', 'Problem-Based Learning (PBL): Murid menyelesaikan masalah kontekstual nyata di lingkungan sekitar.'),
                 pjbl: 'Project-Based Learning (PjBL): Proyek mini penyusunan laporan analisis dan presentasi karya tim.',
               },
               kemitraanPembelajaran: {
                 mitraIndustri: {
-                  nama: kem.mitra || `Dunia Usaha & Dunia Industri (DUDI) Rekanan ${identity.kabupaten}`,
+                  nama: kem.mitra || mitraBawaan(identity),
                   peran: [
-                    'Memberikan data atau informasi tentang nama alat/dokumen beserta fungsinya.',
-                    'Menyediakan narasumber/instruktur untuk menjelaskan standar operasional kerja.',
+                    pilih(identity, 'Memberikan data atau informasi tentang nama alat/dokumen beserta fungsinya.', 'Memberikan data atau informasi nyata yang berkaitan dengan materi.'),
+                    pilih(identity, 'Menyediakan narasumber/instruktur untuk menjelaskan standar operasional kerja.', 'Menyediakan narasumber untuk berbagi pengalaman dan menjawab pertanyaan murid.'),
                   ],
-                  terkaitPbl: 'Mendukung Murid dalam studi kasus peralatan, prosedur kerja, dan standar operasional.',
+                  terkaitPbl: pilih(identity, 'Mendukung Murid dalam studi kasus peralatan, prosedur kerja, dan standar operasional.', 'Mendukung murid dalam studi kasus dan pengamatan langsung yang berkaitan dengan materi.'),
                 },
                 orangTuaWali: {
                   peran: kem.ortu
@@ -497,7 +501,7 @@ export function generatePerangkatAjarFromRpp(
               lingkunganBelajar: {
                 ruangFisik: lingk.fisik.length > 0 ? lingk.fisik : [
                   'Kelas yang Fleksibel dan Kolaboratif',
-                  `Bengkel / Laboratorium praktik ${identity.schoolName} standar 5S/5R`,
+                  pilih(identity, `Bengkel / Laboratorium praktik ${identity.schoolName} standar 5S/5R`, `Ruang belajar dan lingkungan ${identity.schoolName || 'sekolah'}`),
                 ],
                 ruangVirtual: lingk.virtual.length > 0 ? lingk.virtual : [
                   'Google Classroom (mengatur proyek, tugas, materi digital, dan forum diskusi)',
@@ -506,10 +510,10 @@ export function generatePerangkatAjarFromRpp(
                 budayaBelajar: [
                   'Budaya Inkuiri dan Berpikir Kritis',
                   'Budaya Kolaboratif dan Empatik',
-                  'Budaya 5S/Kaizen dan K3LH',
+                  pilih(identity, 'Budaya 5S/Kaizen dan K3LH', 'Budaya disiplin, kebersihan, dan keselamatan'),
                 ],
                 penerapanNyataBudaya: {
-                  ruangFisik: 'Pengamatan alat/data di laboratorium/bengkel dan dikelompokkan sesuai fungsinya secara cermat.',
+                  ruangFisik: pilih(identity, 'Pengamatan alat/data di laboratorium/bengkel dan dikelompokkan sesuai fungsinya secara cermat.', 'Pengamatan benda/data di sekitar dan dikelompokkan sesuai cirinya secara cermat.'),
                   ruangVirtual: 'Murid mengunggah hasil eksperimen/analisis dan berdiskusi di forum online interaktif.',
                   budayaBelajar: 'Murid melakukan diskusi mendalam dan debat ilmiah santun berbasis data hasil pengamatan.',
                 },
@@ -608,7 +612,7 @@ export function generatePerangkatAjarFromRpp(
               rumus: 'Nilai = (Skor Perolehan / 12) x 100',
             },
             penilaianKeterampilan: {
-              aspek: ['Kesiapan alat', 'Kesesuaian langkah SOP', 'Penyelesaian masalah', 'Kepatuhan K3LH'],
+              aspek: ['Kesiapan alat', 'Kesesuaian langkah kerja', 'Penyelesaian masalah', 'Kepatuhan aturan keselamatan'],
               pedomanSkor: [
                 { skor: 4, predikat: 'Sangat Baik', kriteria: 'Melakukan seluruh tahapan mandiri tanpa kesalahan' },
                 { skor: 3, predikat: 'Baik', kriteria: 'Melakukan tahapan mandiri dengan kesalahan minor' },
@@ -653,7 +657,7 @@ export function generatePerangkatAjarFromRpp(
           },
         },
         pengayaanDanRemedial: {
-          pengayaan: row.pengayaanRemedial ? `Pengayaan: ${row.pengayaanRemedial}` : 'Diberikan penugasan studi kasus industri lanjutan dan eksplorasi teknologi terkini bagi murid yang telah melampaui KKTP.',
+          pengayaan: row.pengayaanRemedial ? `Pengayaan: ${row.pengayaanRemedial}` : pilih(identity, 'Diberikan penugasan studi kasus industri lanjutan dan eksplorasi teknologi terkini bagi murid yang telah melampaui KKTP.', 'Diberikan penugasan studi kasus lanjutan dan eksplorasi topik terkini bagi murid yang telah melampaui KKTP.'),
           remedial: 'Diberikan bimbingan terfokus dan penugasan ulang pada indikator yang belum dikuasai murid.',
         },
         refleksiGuruDanPesertaDidik: {
@@ -670,13 +674,13 @@ export function generatePerangkatAjarFromRpp(
             ],
             angketEmoticon: [
               { no: 1, kompetensi: `Pemahaman konsep ${materi}` },
-              { no: 2, kompetensi: 'Keterampilan praktik dan penerapan SOP' },
+              { no: 2, kompetensi: 'Keterampilan praktik dan penerapan prosedur' },
               { no: 3, kompetensi: 'Kekompakan tim dalam menyelesaikan tugas' },
             ],
           },
           hasilTindakLanjut: [
             'Mengoptimalkan bimbingan klinis bagi murid yang membutuhkan perhatian khusus.',
-            'Memberikan pengayaan berbasis proyek riil industri bagi murid berprestasi tinggi.',
+            pilih(identity, 'Memberikan pengayaan berbasis proyek riil industri bagi murid berprestasi tinggi.', 'Memberikan pengayaan berbasis proyek nyata bagi murid berprestasi tinggi.'),
           ],
         },
         lampiran: {
@@ -690,7 +694,7 @@ export function generatePerangkatAjarFromRpp(
             judul: `Bahan Bacaan Murid & Guru: Konsep Fundamental & Terapan ${materi}`,
             tautan: row.tautanMateri || 'https://guru.kemdikbud.go.id/',
             embedCode: row.embedMateri || '',
-            pengantarFungsi: `Materi ${materi} merupakan kompetensi inti yang membekali murid dengan kecakapan analitis dan praktis berstandar industri.`,
+            pengantarFungsi: `Materi ${materi} merupakan kompetensi inti yang membekali murid dengan kecakapan analitis dan praktis ${pilih(identity, 'berstandar industri', 'sesuai tuntutan fase belajarnya')}.`,
             analogiIlustrasi: `Memahami ${materi} seperti merawat dan mengoperasikan mesin presisi: setiap bagian memiliki fungsi spesifik yang saling menopang secara harmonis.`,
             pembahasan1: {
               judul: `Prinsip Operasional dan Landasan Teori ${materi}`,
@@ -698,12 +702,12 @@ export function generatePerangkatAjarFromRpp(
             },
             pembahasan2: {
               judul: `Penerapan Praktik dan Troubleshooting di Tempat Kerja`,
-              uraian: `Di lingkungan bengkel atau industri, penerapan kompetensi ini membutuhkan ketelitian, penggunaan alat ukur yang tepat, serta kepatuhan penuh terhadap SOP dan K3LH.`,
+              uraian: pilih(identity, `Di lingkungan bengkel atau industri, penerapan kompetensi ini membutuhkan ketelitian, penggunaan alat ukur yang tepat, serta kepatuhan penuh terhadap SOP dan K3LH.`, `Dalam kehidupan sehari-hari, penerapan kompetensi ini membutuhkan ketelitian, penggunaan alat atau sumber yang tepat, serta kepatuhan terhadap aturan keselamatan.`),
             },
             pertanyaanUji: [
               `Sebutkan prinsip dasar dari ${materi}!`,
               `Bagaimana cara mendeteksi kesalahan operasional secara dini?`,
-              `Jelaskan pentingnya dokumentasi hasil analisis dalam pekerjaan profesional!`,
+              pilih(identity, `Jelaskan pentingnya dokumentasi hasil analisis dalam pekerjaan profesional!`, `Jelaskan pentingnya mencatat hasil analisis dalam kegiatan belajar!`),
             ],
           },
           rubrikObservasiKelompok: [
@@ -734,7 +738,7 @@ export function generatePerangkatAjarFromRpp(
                 'Sering mengabaikan tugas (Skor 1)',
                 'Menyelesaikan tugas setelah diingatkan (Skor 2)',
                 'Menyelesaikan tugas tepat waktu (Skor 3)',
-                'Menyelesaikan tugas dengan kualitas prima dan taat K3LH (Skor 4)',
+                'Menyelesaikan tugas dengan kualitas prima dan taat aturan keselamatan (Skor 4)',
               ],
             },
           ],
@@ -773,7 +777,7 @@ function generateRppForMaterial(
   const materi = row.materi || `Materi Pokok ${modulNumber}`;
   const elemen = row.elemen || `Elemen ${modulNumber}`;
   const cp = row.capaianPembelajaran || 'Murid memahami dan menerapkan kompetensi dasar.';
-  const isUmum = identity.kategoriMapel === 'umum';
+  const isUmum = identity.kategoriMapel === 'umum' || !isSmk(identity);
 
   // Topic-specific customizers
   const subjectLower = identity.mataPelajaran.toLowerCase();
@@ -847,6 +851,13 @@ function generateRppForMaterial(
   }
 
 
+  // Jenjang selain SMK: buang mitra industri, minat, dan lintas disiplin khas kejuruan
+  if (!isSmk(identity)) {
+    defaultMitra = mitraBawaan(identity);
+    defaultInterest = 'Permainan, media sosial, kegiatan kreatif, dan teknologi sehari-hari';
+    defaultDisiplin = `${identity.mataPelajaran} dan Mata Pelajaran Terkait`;
+  }
+
   // Tabel rekap sengaja dikosongkan: diisi tangan setelah dicetak.
     const rekapNilaiSiswaContoh: ModulAjarData['rppFormat']['lampiran']['rekapNilaiSiswaContoh'] = [];
 
@@ -879,7 +890,7 @@ function generateRppForMaterial(
               `Mendorong Murid berpikir abstrak, kritis, dan memahami cara menganalisis serta memecahkan problem ${materi}.`,
             ],
             sifatMateri: {
-              konseptualDanAplikatif: 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan dunia kerja industri.',
+              konseptualDanAplikatif: pilih(identity, 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan dunia kerja industri.', 'Memberikan pemahaman dasar sambil menunjukkan aplikasinya dalam kehidupan nyata dan lingkungan sekitar.'),
               kemampuanBerpikirIlmiah: 'Mendorong Murid untuk mengamati, menganalisis, dan menyelesaikan masalah secara metodis.',
             },
           },
@@ -899,24 +910,24 @@ function generateRppForMaterial(
           lintasDisiplinIlmu: defaultDisiplin,
           tujuanPembelajaran: [
             `Memahami konsep fundamental, prinsip, dan definisi dari ${materi}.`,
-            `Menganalisis dan menentukan relasi, komponen kerja, serta pemecahan masalah ${materi} dalam kehidupan sehari-hari maupun dunia kerja.`,
+            `Menganalisis dan menentukan relasi, komponen kerja, serta pemecahan masalah ${materi} dalam kehidupan sehari-hari maupun ${pilih(identity, 'dunia kerja', 'lingkungan sekitar')}.`,
           ],
           topikKontekstual: [
-            `Pengelompokan data, analisis masalah riil, dan aplikasi ${materi} dalam kehidupan sehari-hari serta dunia industri.`,
+            `Pengelompokan data, analisis masalah riil, dan aplikasi ${materi} dalam kehidupan sehari-hari serta ${pilih(identity, 'dunia industri', 'lingkungan sekitar')}.`,
           ],
           kerangkaPembelajaran: {
             praktikPedagogik: {
-              pbl: `Problem-Based Learning (PBL): Murid menyelesaikan masalah kontekstual, misalnya membuat daftar komponen/kasus yang ada di tempat kerja/bengkel dan menghubungkan dengan fungsinya masing-masing.`,
+              pbl: `Problem-Based Learning (PBL): Murid menyelesaikan masalah kontekstual, misalnya membuat daftar komponen/kasus yang ada di ${pilih(identity, 'tempat kerja/bengkel', 'lingkungan sekitar')} dan menghubungkan dengan fungsinya masing-masing.`,
               pjbl: `Project-Based Learning (PjBL): Proyek mini penyusunan laporan analisis dan presentasi karya tim.`,
             },
             kemitraanPembelajaran: {
               mitraIndustri: {
                 nama: defaultMitra,
                 peran: [
-                  'Memberikan data atau informasi tentang nama alat/dokumen beserta fungsinya.',
-                  'Menyediakan narasumber/instruktur untuk menjelaskan standar operasional kerja.',
+                  pilih(identity, 'Memberikan data atau informasi tentang nama alat/dokumen beserta fungsinya.', 'Memberikan data atau informasi nyata yang berkaitan dengan materi.'),
+                  pilih(identity, 'Menyediakan narasumber/instruktur untuk menjelaskan standar operasional kerja.', 'Menyediakan narasumber untuk berbagi pengalaman dan menjawab pertanyaan murid.'),
                 ],
-                terkaitPbl: 'Mendukung Murid dalam studi pengelompokan data, peralatan, atau prosedur kerja beserta fungsinya.',
+                terkaitPbl: pilih(identity, 'Mendukung Murid dalam studi pengelompokan data, peralatan, atau prosedur kerja beserta fungsinya.', 'Mendukung murid dalam studi pengelompokan data atau benda beserta fungsinya.'),
               },
               orangTuaWali: {
                 peran: [
@@ -928,7 +939,7 @@ function generateRppForMaterial(
             lingkunganBelajar: {
               ruangFisik: [
                 'Kelas yang Fleksibel dan Kolaboratif',
-                `Bengkel / Laboratorium praktik ${identity.schoolName} yang memadai dan berstandar 5S/5R`,
+                pilih(identity, `Bengkel / Laboratorium praktik ${identity.schoolName} yang memadai dan berstandar 5S/5R`, `Ruang belajar dan lingkungan ${identity.schoolName || 'sekolah'}`),
               ],
               ruangVirtual: [
                 'Google Classroom (untuk mengatur proyek, mengunggah tugas, diskusi daring, materi dan forum tanya jawab)',
@@ -940,7 +951,7 @@ function generateRppForMaterial(
                 'Budaya Literasi dan Refleksi',
               ],
               penerapanNyataBudaya: {
-                ruangFisik: 'Pengamatan alat/data yang ada di bengkel/lab dan dikelompokkan sesuai fungsinya secara cermat.',
+                ruangFisik: pilih(identity, 'Pengamatan alat/data yang ada di bengkel/lab dan dikelompokkan sesuai fungsinya secara cermat.', 'Pengamatan benda/data di sekitar dan dikelompokkan sesuai cirinya secara cermat.'),
                 ruangVirtual: 'Murid mengunggah hasil eksperimen/analisis dan berdiskusi di forum online interaktif.',
                 budayaBelajar: 'Murid melakukan diskusi mendalam dan debat ilmiah santun berbasis data hasil pengamatan.',
               },
@@ -1047,7 +1058,7 @@ function generateRppForMaterial(
           penilaianKeterampilan: {
             aspek: ['Pengamatan Cermat', 'Pengoperasian Alat / Prosedur', 'Ketepatan Hasil'],
             pedomanSkor: [
-              { skor: 4, predikat: 'Sangat baik', kriteria: 'Terampil mandiri, presisi tinggi, dan sesuai SOP' },
+              { skor: 4, predikat: 'Sangat baik', kriteria: 'Terampil mandiri, presisi tinggi, dan sesuai prosedur' },
               { skor: 3, predikat: 'Baik', kriteria: 'Terampil dengan sedikit arahan guru' },
               { skor: 2, predikat: 'Cukup', kriteria: 'Memerlukan bantuan pada beberapa tahapan' },
               { skor: 1, predikat: 'Kurang', kriteria: 'Belum mampu melakukan langkah tanpa bantuan penuh' },
@@ -1134,20 +1145,20 @@ function generateRppForMaterial(
           pertanyaanDiskusi: [
             { no: 1, pertanyaan: `Jelaskan pengertian fundamental dan fungsi utama dari ${materi}!` },
             { no: 2, pertanyaan: 'Bagaimana cara membedakan kondisi normal dan anomali/penyimpangan pada data pengamatan?' },
-            { no: 3, pertanyaan: 'Sebutkan contoh penerapan nyata topik ini di lingkungan industri maupun kehidupan sehari-hari!' },
+            { no: 3, pertanyaan: pilih(identity, 'Sebutkan contoh penerapan nyata topik ini di lingkungan industri maupun kehidupan sehari-hari!', 'Sebutkan contoh penerapan nyata topik ini di kehidupan sehari-hari!') },
             { no: 4, pertanyaan: 'Bagaimana peran kolaborasi tim dalam memastikan pekerjaan selesai tepat waktu dan presisi?' },
-            { no: 5, pertanyaan: 'Apa langkah keselamatan kerja (K3LH) yang paling krusial saat menangani peralatan terkait?' },
+            { no: 5, pertanyaan: pilih(identity, 'Apa langkah keselamatan kerja (K3LH) yang paling krusial saat menangani peralatan terkait?', 'Apa langkah keselamatan yang paling penting saat melakukan kegiatan terkait topik ini?') },
           ],
           soalAnalisisKontekstual: [
             `Analisis Hubungan Kasus Nyata: Jika suatu sistem ${materi} mengalami peningkatan beban operasional sebesar 30%, bagaimana dampak langsung terhadap keandalan keluaran? Jelaskan solusinya!`,
-            `Berikan satu contoh situasi nyata di dunia industri ${identity.kabupaten} yang secara langsung mengadopsi prinsip ini!`,
+            pilih(identity, `Berikan satu contoh situasi nyata di dunia industri ${identity.kabupaten} yang secara langsung mengadopsi prinsip ini!`, `Berikan satu contoh situasi nyata di sekitar kita yang secara langsung menerapkan prinsip ini!`),
             'Buatlah diagram alir alur proses kerja sistematis untuk mengatasi gangguan pada sistem tersebut!',
             'Berdasarkan data tabel hasil pengamatan di atas, rumuskan kesimpulan matematis atau teknis yang dapat dipertanggungjawabkan!',
           ],
         },
         bahanBacaan: {
           judul: `BAHAN BACAAN GURU DAN MURID: ${materi.toUpperCase()}`,
-          pengantarFungsi: `${materi} merupakan komponen esensial dalam penguasaan kompetensi kejuruan Kurikulum Merdeka. Memahami konsep ini dapat dianalogikan seperti suatu mesin terpadu yang memproses variabel masukan (input) secara terstruktur menjadi variabel keluaran (output) yang terukur dan fungsional.`,
+          pengantarFungsi: `${materi} merupakan komponen esensial dalam penguasaan kompetensi ${pilih(identity, 'kejuruan', 'pada fase belajar ini')} Kurikulum Merdeka. Memahami konsep ini dapat dianalogikan seperti suatu mesin terpadu yang memproses variabel masukan (input) secara terstruktur menjadi variabel keluaran (output) yang terukur dan fungsional.`,
           analogiIlustrasi: 'Analogi Mesin Fungsional: Masukan (Input x) ---> [ PROSES SISTEM ] ---> Keluaran (Output y). Setiap elemen masukan tepat memiliki satu relasi keluaran yang terdefinisi.',
           pembahasan1: {
             judul: `1. Pemahaman Konseptual & Prinsip Inti ${materi}`,

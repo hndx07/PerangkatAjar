@@ -46,7 +46,7 @@ const LANGKAH: { judul: string; isi: React.ReactNode }[] = [
       <>
         Unggah gambar langsung di editor Blogger agar alamatnya berupa blogger.googleusercontent.com; ukuran{' '}
         <code>/s800/</code> sudah cukup. Video dipasang lewat YouTube (embed). Untuk versi cetak, gambar atau
-        thumbnail video diunggah di Langkah 3.
+        thumbnail video diunggah di Langkah 2.
       </>
     ),
   },

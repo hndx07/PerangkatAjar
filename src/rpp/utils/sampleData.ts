@@ -27,6 +27,7 @@ const tahunPelajaranBerjalan = (): string => {
  * tidak dicetak di dokumen.
  */
 export const DEFAULT_SCHOOL_IDENTITY: SchoolIdentity = {
+  jenjang: 'SMA',
   schoolName: '',
   kabupaten: '',
   provinsi: '',

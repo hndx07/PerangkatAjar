@@ -12,9 +12,10 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   DEFAULT_SCHOOL_IDENTITY,
   isLegacyDemoIdentity,
-  MAJOR_SAMPLES,
   MajorSample,
 } from '../rpp/utils/sampleData';
+import { terapkanPresetSekolah } from '../rpp/utils/presetSekolah';
+import { faseDariKelas, getJenjang, kelasUntuk, normalisasiKelas } from '../rpp/utils/jenjang';
 import {
   ExcelRawRow,
   ExcelRppRawRow,
@@ -28,12 +29,7 @@ import {
   generatePerangkatAjar,
   generatePerangkatAjarFromRpp,
 } from '../rpp/utils/atpAndModulGenerator';
-import {
-  downloadCpExcelTemplate,
-  downloadRppExcelTemplate,
-  exportAtpToExcel,
-  exportRppToExcel,
-} from '../rpp/utils/excelParser';
+import { unduhExcelTerpadu } from '../rpp/utils/excelParser';
 import { loadStored, saveStored, clearAllStored, getStoredSizeKb } from '../rpp/utils/persistence';
 import type { PromptFormData } from '../materi/types';
 import {
@@ -82,17 +78,17 @@ function isPerangkatValid(p: unknown): p is GeneratedPerangkatAjar {
   return !!x && Array.isArray(x.atpList) && Array.isArray(x.modulAjarList) && x.modulAjarList.length > 0;
 }
 
-/** Data awal bawaan aplikasi (dipakai saat belum ada data tersimpan, atau saat reset). */
+/**
+ * Keadaan awal aplikasi: KOSONG. Tidak ada data ATP/RPP dan identitas sekolah kosong.
+ * Guru memilih sendiri: mengisi manual, atau memakai data bawaan identitas SMK Muhammadiyah Bawang.
+ */
 function buildDefaultState() {
-  const defaultRppRows = MAJOR_SAMPLES[0].rppRows;
   return {
     identity: DEFAULT_SCHOOL_IDENTITY,
-    rawRows: MAJOR_SAMPLES[0].rows,
-    rppRows: defaultRppRows,
-    mode: (defaultRppRows ? 'rpp' : 'cp') as DataMode,
-    customPerangkat: defaultRppRows
-      ? generatePerangkatAjarFromRpp(defaultRppRows, DEFAULT_SCHOOL_IDENTITY)
-      : null,
+    rawRows: [] as ExcelRawRow[],
+    rppRows: undefined as ExcelRppRawRow[] | undefined,
+    mode: 'cp' as DataMode,
+    customPerangkat: null as GeneratedPerangkatAjar | null,
     customModulAjar: null as ModulAjarData | null,
     documentMode: 'atp_only' as DocumentMode,
     selectedModulIndex: 0,
@@ -115,7 +111,12 @@ function readInitialState() {
     const wasLegacyDemo = isLegacyDemoIdentity(storedIdentity);
     const identity: SchoolIdentity =
       storedIdentity && typeof storedIdentity === 'object' && !wasLegacyDemo
-        ? { ...DEFAULT_SCHOOL_IDENTITY, ...storedIdentity }
+        ? {
+            ...DEFAULT_SCHOOL_IDENTITY,
+            ...storedIdentity,
+            // Data lama belum punya jenjang: tebak dari program keahlian dan kelas agar isian tidak berubah
+            jenjang: getJenjang(storedIdentity),
+          }
         : DEFAULT_SCHOOL_IDENTITY;
 
     const storedRows = loadStored<StoredRows>('rows');
@@ -139,13 +140,10 @@ function readInitialState() {
     };
 
     if (!hasRows) {
-      // Belum ada data tabel tersimpan: pakai data awal, tetapi tetap hormati identitas & tampilan tersimpan
+      // Belum ada data tabel tersimpan: mulai kosong, tetapi tetap hormati identitas & tampilan tersimpan
       return {
         ...fallback,
         identity,
-        customPerangkat: fallback.rppRows
-          ? generatePerangkatAjarFromRpp(fallback.rppRows, identity)
-          : null,
         ...uiState,
       };
     }
@@ -339,7 +337,7 @@ export function useWorkspace() {
   // Hapus data tersimpan dan kembali ke data awal aplikasi
   const handleResetStoredData = () => {
     const confirmed = window.confirm(
-      'Hapus semua hasil editan yang tersimpan di browser dan kembali ke data awal?\n\nTindakan ini tidak dapat dibatalkan. Ekspor ke Excel terlebih dahulu jika data masih diperlukan.'
+      'Hapus semua hasil editan yang tersimpan di browser dan kembali ke keadaan kosong?\n\nTindakan ini tidak dapat dibatalkan. Ekspor ke Excel terlebih dahulu jika data masih diperlukan.'
     );
     if (!confirmed) return;
     clearAllStored();
@@ -355,7 +353,8 @@ export function useWorkspace() {
     setWatermarkOpacity(fresh.watermarkOpacity);
     setStep(fresh.step);
     setMateri(fresh.materi);
-    showNotification('Data tersimpan dihapus. Aplikasi kembali ke data awal.');
+    setWelcomeDismissed(false);
+    showNotification('Data tersimpan dihapus. Aplikasi kembali kosong.');
   };
 
   // Base generation from rows & identity
@@ -373,14 +372,24 @@ export function useWorkspace() {
   const safeModulIndex = Math.min(selectedModulIndex, Math.max(0, currentModulAjarList.length - 1));
   const activeModulAjar = customModulAjar || currentModulAjarList[safeModulIndex] || currentModulAjarList[0];
 
-  // Handle uploaded result from Excel file (either CP or RPP format)
+  // Handle uploaded result from Excel file (template tunggal ATP+RPP, atau format CP lama)
   const handleExcelUploaded = (result: ParsedExcelResult) => {
+    // Jenjang: dari keterangan Excel; bila kelasnya jelas SD/SMP tetapi identitas bukan, ikuti kelasnya
+    let jenjang = result.detectedJenjang ?? getJenjang(identity);
+    const kelasBaru = normalisasiKelas(result.detectedClass);
+    if (kelasBaru && !kelasUntuk(jenjang).includes(kelasBaru)) {
+      if (['I', 'II', 'III', 'IV', 'V', 'VI'].includes(kelasBaru)) jenjang = 'SD';
+      else if (['VII', 'VIII', 'IX'].includes(kelasBaru)) jenjang = 'SMP';
+    }
+    const kelas = kelasBaru || identity.kelas;
     const updatedIdentity: SchoolIdentity = {
       ...identity,
+      jenjang,
       mataPelajaran: result.detectedSubject || identity.mataPelajaran,
-      kelas: result.detectedClass || identity.kelas,
-      fase: result.detectedPhase || identity.fase,
-      kategoriMapel: result.detectedCategory || identity.kategoriMapel,
+      kelas,
+      fase: result.detectedPhase || faseDariKelas(kelas) || identity.fase,
+      semester: result.detectedSemester || identity.semester,
+      kategoriMapel: jenjang === 'SMK' && result.detectedCategory ? result.detectedCategory : identity.kategoriMapel,
     };
     setIdentity(updatedIdentity);
     setRawRows(result.cpRows);
@@ -392,16 +401,12 @@ export function useWorkspace() {
       setCurrentDataMode('rpp');
       const gen = generatePerangkatAjarFromRpp(result.rppRows, updatedIdentity);
       setCustomPerangkat(gen);
-      showNotification(
-        `✨ Berhasil memproses Format Excel RPP Terintegrasi (${result.rppRows.length} Unit). Semua kolom CP, ATP, Metode, Sintaks Pembelajaran, dan Asesmen terhubung langsung!`
-      );
+      showNotification(`✨ Excel dimuat: ${result.rppRows.length} unit. ATP dan RPP langsung terisi dari kolom yang Anda isi.`);
     } else {
       setRppRows(undefined);
       setCurrentDataMode('cp');
       setCustomPerangkat(null);
-      showNotification(
-        `✨ Berhasil memproses Format Excel CP (${result.cpRows.length} Baris). Matriks ATP dan draf RPP Deep Learning telah dibuat otomatis.`
-      );
+      showNotification(`✨ Excel dimuat: ${result.cpRows.length} unit. ATP dan draf RPP disusun otomatis.`);
     }
   };
 
@@ -428,6 +433,7 @@ export function useWorkspace() {
   const handleSelectSample = (sample: MajorSample) => {
     const updatedIdentity: SchoolIdentity = {
       ...identity,
+      jenjang: sample.kategoriMapel === 'kejuruan' ? 'SMK' : getJenjang(identity),
       kategoriMapel: sample.kategoriMapel,
       programKeahlian: sample.programKeahlian,
       konsentrasiKeahlian: sample.konsentrasiKeahlian,
@@ -484,26 +490,20 @@ export function useWorkspace() {
     showNotification(`Pengayaan Deep Learning berhasil diterapkan pada Modul: ${enriched.judulMateri}.`);
   };
 
-  // Downloads
-  const handleDownloadCpTemplate = (type?: 'kejuruan' | 'umum' | 'blank') => {
-    downloadCpExcelTemplate(type || (identity.kategoriMapel === 'umum' ? 'umum' : 'kejuruan'));
-    showNotification('Template Excel CP resmi sekolah berhasil diunduh.');
+  // Satu-satunya unduhan Excel: template kosong bila belum ada data, data Anda bila sudah ada
+  const handleDownloadExcel = () => {
+    const jenis = unduhExcelTerpadu(identity, currentModulAjarList, currentAtpList);
+    showNotification(
+      jenis === 'template'
+        ? 'Template Excel ATP dan RPP berhasil diunduh. Isi, lalu unggah kembali.'
+        : 'Data ATP dan RPP berhasil diunduh dalam format template. Bisa diedit lalu diunggah kembali.'
+    );
   };
 
-  const handleDownloadRppTemplate = (type?: 'kejuruan' | 'umum' | 'blank') => {
-    downloadRppExcelTemplate(type || (identity.kategoriMapel === 'umum' ? 'umum' : 'kejuruan'));
-    showNotification('Template Excel RPP Terintegrasi (Semua Kolom) berhasil diunduh.');
-  };
-
-  // Exports
-  const handleExportAtp = () => {
-    exportAtpToExcel(currentAtpList, identity);
-    showNotification('Matriks spreadsheet ATP berhasil diekspor (.xlsx).');
-  };
-
-  const handleExportRpp = () => {
-    exportRppToExcel(currentModulAjarList, identity, currentAtpList);
-    showNotification('Seluruh unit RPP Deep Learning berhasil diekspor ke spreadsheet Excel terintegrasi (.xlsx).');
+  // Awal pemakaian: pakai data bawaan SMK Muhammadiyah Bawang (identitas + logo), atau isi sendiri
+  const handleUsePresetSekolah = () => {
+    setIdentity((prev) => terapkanPresetSekolah(prev));
+    showNotification('Identitas SMK Muhammadiyah Bawang dan logonya dipakai. Lengkapi nama guru dan mapel di Identitas.');
   };
 
   // Table & Syntax Editor Handlers
@@ -544,6 +544,11 @@ export function useWorkspace() {
   );
 
   const linkedCount = useMemo(() => units.filter((u) => isMateriLinked(u.modul)).length, [units]);
+
+  // Layar sambutan: hanya saat aplikasi benar-benar kosong (belum ada unit dan identitas belum diisi)
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const showWelcome =
+    !welcomeDismissed && units.length === 0 && !identity.schoolName.trim() && !identity.namaGuru.trim();
 
   // Atur dokumen yang tampil sesuai langkah: Langkah 1 = ATP saja, Langkah 4 = RPP per unit (bisa diganti di halaman cetak)
   useEffect(() => {
@@ -725,10 +730,10 @@ export function useWorkspace() {
     handleSaveIdentity,
     handleClearIdentity,
     handleApplyEnrichment,
-    handleDownloadCpTemplate,
-    handleDownloadRppTemplate,
-    handleExportAtp,
-    handleExportRpp,
+    handleDownloadExcel,
+    handleUsePresetSekolah,
+    showWelcome,
+    dismissWelcome: () => setWelcomeDismissed(true),
     handleOpenRppEditor,
     handleSaveModulFromEditor,
     handleResetStoredData,

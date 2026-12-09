@@ -9,6 +9,7 @@ import { CheckCircle2, CheckSquare, Square, Printer, Info, Edit3, Code2, Externa
 import { ReadableColumnPoints } from './ReadableColumnPoints';
 import { FormattedInstruction } from './FormattedInstruction';
 import { getLangkahKegiatanAwal } from '../utils/kegiatanAwal';
+import { labelMitra } from '../utils/jenjang';
 
 /** Jumlah baris kosong pada tabel rekap Lampiran 4 (diisi tangan setelah dicetak). */
 const JUMLAH_BARIS_REKAP = 30;
@@ -338,7 +339,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               </a>
             ) : (
               <span className="text-neutral-500 italic text-[11px] block">
-                (Tautan materi pembelajaran belum diisi. Tambahkan tautan di Langkah 2: Materi)
+                (Tautan materi pembelajaran belum diisi. Tambahkan tautan di Langkah 3: Materi (opsional))
               </span>
             )}
           </div>
@@ -379,7 +380,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
               </a>
             ) : (
               <span className="text-neutral-500 italic text-[11px] block">
-                (Tautan LKPD belum diisi. Tambahkan tautan di Langkah 2: Materi)
+                (Tautan LKPD belum diisi. Tambahkan tautan di Langkah 3: Materi (opsional))
               </span>
             )}
           </div>
@@ -772,7 +773,7 @@ export const PrintableDocument: React.FC<PrintableDocumentProps> = ({
                             1
                           </span>
                           <strong className="text-neutral-900">
-                            Mitra Dunia Kerja / Industri ({desain.kerangkaPembelajaran.kemitraanPembelajaran.mitraIndustri.nama})
+                            {labelMitra(identity)} ({desain.kerangkaPembelajaran.kemitraanPembelajaran.mitraIndustri.nama})
                           </strong>
                         </div>
                         <ul className="list-disc pl-6 space-y-0.5 text-xs text-neutral-800">

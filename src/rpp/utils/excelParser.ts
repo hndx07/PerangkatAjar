@@ -8,6 +8,14 @@ import {
   ModulAjarData,
 } from '../types';
 import { getLangkahKegiatanAwal, langkahToExcelCell } from './kegiatanAwal';
+import {
+  faseDariKelas,
+  getJenjang,
+  labelJenjang,
+  normalisasiFase,
+  normalisasiKelas,
+  type Jenjang,
+} from './jenjang';
 
 /**
  * Normalizes header string to recognize variations in teacher spreadsheets
@@ -33,7 +41,7 @@ export const RPP_TEMPLATE_HEADERS: string[] = [
   'Karakteristik Materi',
   'Dimensi Profil Lulusan',
   'Metode & Model',
-  'Kemitraan Industri & Orang Tua',
+  'Kemitraan & Orang Tua',
   'Lingkungan Belajar',
   'Pemanfaatan Digital',
   'Sintaks Pendahuluan (Mindful)',
@@ -58,7 +66,68 @@ export const RPP_TEMPLATE_WIDTHS: number[] = [8, 28, 45, 45, 35, 35, 16, 8, 8, 1
  * Mengurai isi lembar kerja (array of arrays) menjadi baris CP/ATP/RPP.
  * Dipisahkan dari pembacaan berkas agar bisa diuji tanpa peramban.
  */
-export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
+export interface DefaultUnggahan {
+  fase?: string;
+  kelas?: string;
+  semester?: string;
+}
+
+const normalisasiSemester = (raw?: string): string => {
+  const t = String(raw ?? '').toLowerCase();
+  if (!t.trim()) return '';
+  if (t.includes('genap') || /(^|\D)2(\D|$)/.test(t)) return '2 (Genap)';
+  if (t.includes('ganjil') || /(^|\D)1(\D|$)/.test(t)) return '1 (Ganjil)';
+  return '';
+};
+
+const deteksiJenjang = (raw?: string): Jenjang | undefined => {
+  const t = String(raw ?? '').toUpperCase();
+  if (/\b(SMK|MAK)\b/.test(t)) return 'SMK';
+  if (/\b(SMA|MA)\b/.test(t)) return 'SMA';
+  if (/\b(SMP|MTS)\b/.test(t)) return 'SMP';
+  if (/\b(SD|MI)\b/.test(t)) return 'SD';
+  return undefined;
+};
+
+/** Baca keterangan di atas header: Jenjang, Mata Pelajaran, Kelas, Fase, Semester (format label/nilai atau "label : nilai"). */
+export function bacaMeta(rows: any[][]): { mapel: string; kelas: string; fase: string; semester: string; jenjang?: Jenjang } {
+  const out = { mapel: '', kelas: '', fase: '', semester: '', jenjang: undefined as Jenjang | undefined };
+  for (const row of rows) {
+    const cells = (row || []).map((c) => String(c ?? '').trim()).filter((c) => c && c !== ':' && c !== '=');
+    if (cells.length === 0) continue;
+
+    let label = cells[0];
+    let value = cells.slice(1).join(' ').trim();
+    const idx = label.search(/[:=]/);
+    if (idx > -1 && idx < 40) {
+      value = `${label.slice(idx + 1)} ${value}`.trim();
+      label = label.slice(0, idx);
+    }
+    const key = normalizeKey(label);
+
+    if (key === 'matapelajaran' || key === 'mapel') {
+      if (value) out.mapel = value.split('|')[0].trim();
+    } else if (key === 'jenjang') {
+      out.jenjang = deteksiJenjang(value) ?? out.jenjang;
+    } else if (key === 'kelas') {
+      out.kelas = normalisasiKelas(value) || out.kelas;
+    } else if (key === 'fase') {
+      out.fase = normalisasiFase(value) || out.fase;
+    } else if (key === 'semester') {
+      out.semester = normalisasiSemester(value) || out.semester;
+    }
+
+    // Berkas lama: satu sel berisi "Kelas/Fase: XI/Fase F | Semester: ..." atau "Fase / Kelas / Semester : Fase F / Kelas XI / ..."
+    const gabung = cells.join(' ');
+    if (!out.mapel) out.mapel = gabung.match(/mata\s*pelajaran\s*[:=]\s*([^|]+)/i)?.[1]?.trim() ?? '';
+    if (!out.fase) out.fase = normalisasiFase(gabung.match(/fase\s*([A-F])\b/i)?.[0]);
+    if (!out.kelas) out.kelas = normalisasiKelas(gabung.match(/kelas\s*([IVX]+|\d{1,2})\b/i)?.[1]);
+    if (!out.semester && /semester/i.test(gabung)) out.semester = normalisasiSemester(gabung.replace(/^.*semester/i, ''));
+  }
+  return out;
+}
+
+export function parseWorksheetRows(rawAoA: any[][], defaults: DefaultUnggahan = {}): ParsedExcelResult {
   if (!rawAoA || rawAoA.length === 0) {
     throw new Error('File Excel kosong atau tidak terbaca.');
   }
@@ -73,6 +142,9 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
     if (!Array.isArray(row)) continue;
 
     const rowKeys = row.map((c) => (c ? normalizeKey(String(c)) : ''));
+
+    // Baris header punya banyak sel terisi; judul, petunjuk, dan keterangan (1-2 sel) dilewati
+    if (rowKeys.filter(Boolean).length < 3) continue;
 
     // Check for RPP specific keys
     const rppKeyMatches = rowKeys.filter((k) =>
@@ -161,44 +233,17 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
 
   const cpRows: ExcelRawRow[] = [];
   const rppRows: ExcelRppRawRow[] = [];
-  let detectedSubject: string | undefined;
-  let detectedClass: string | undefined;
-  let detectedPhase: string | undefined;
-  let detectedCategory: 'kejuruan' | 'umum' = 'kejuruan';
-
-  // Check top metadata rows
-  for (let r = 0; r < headerRowIndex; r++) {
-    const rowText = (rawAoA[r] || []).join(' ');
-    const lower = rowText.toLowerCase();
-    if (lower.includes('mata pelajaran') || lower.includes('mapel')) {
-      const parts = rowText.split(/[:=]/);
-      if (parts.length > 1) {
-        detectedSubject = parts[1].trim();
-        if (
-          lower.includes('indonesia') ||
-          lower.includes('matematika') ||
-          lower.includes('pancasila') ||
-          lower.includes('inggris') ||
-          lower.includes('sejarah') ||
-          lower.includes('agama') ||
-          lower.includes('pjok') ||
-          lower.includes('seni') ||
-          lower.includes('umum') ||
-          lower.includes('normatif')
-        ) {
-          detectedCategory = 'umum';
-        }
-      }
-    }
-    if (lower.includes('kelas') || lower.includes('fase')) {
-      if (rowText.includes('XI') || rowText.includes('11')) detectedClass = 'XI';
-      else if (rowText.includes('XII') || rowText.includes('12')) detectedClass = 'XII';
-      else if (rowText.includes('X') || rowText.includes('10')) detectedClass = 'X';
-
-      if (rowText.includes('Fase F') || rowText.includes('F')) detectedPhase = 'F';
-      else if (rowText.includes('Fase E') || rowText.includes('E')) detectedPhase = 'E';
-    }
-  }
+  const meta = bacaMeta(rawAoA.slice(0, Math.max(headerRowIndex, 0)));
+  const detectedSubject: string | undefined = meta.mapel || undefined;
+  const mapelLower = (meta.mapel || '').toLowerCase();
+  const detectedCategory: 'kejuruan' | 'umum' | undefined = /\b(?:indonesia|matematika|pancasila|inggris|sejarah|agama|pjok|seni|umum|normatif|ipa|ips|ipas|bahasa|prakarya|informatika|pkn)\b/.test(
+    mapelLower
+  )
+    ? 'umum'
+    : undefined;
+  let detectedClass: string | undefined = meta.kelas || undefined;
+  let detectedPhase: string | undefined = meta.fase || faseDariKelas(meta.kelas) || undefined;
+  const detectedSemester: string | undefined = meta.semester || undefined;
 
   // Parse content rows
   for (let r = headerRowIndex + 1; r < rawAoA.length; r++) {
@@ -243,6 +288,15 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
     if (!elemenVal && !cpVal && !materiVal && !tpVal) continue;
     if (elemenVal.toLowerCase().startsWith('catatan') || elemenVal.toLowerCase().startsWith('keterangan') || elemenVal.toLowerCase().startsWith('petunjuk')) continue;
 
+    const kelasRow = normalisasiKelas(kelasVal);
+    const faseRow = normalisasiFase(faseVal) || faseDariKelas(kelasRow);
+    const semesterRow = normalisasiSemester(semesterVal);
+    if (!detectedClass && kelasRow) detectedClass = kelasRow;
+    if (!detectedPhase && faseRow) detectedPhase = faseRow;
+    const faseAkhir = faseRow || detectedPhase || faseDariKelas(defaults.kelas) || defaults.fase || 'E';
+    const kelasAkhir = kelasRow || detectedClass || defaults.kelas || 'X';
+    const semesterAkhir = semesterRow || detectedSemester || defaults.semester || '1 (Ganjil)';
+
     const numJp = typeof jpRaw === 'number' ? jpRaw : parseInt(String(jpRaw).replace(/\D/g, ''), 10) || 12;
 
     const standardElemen = elemenVal || (cpRows.length > 0 ? cpRows[cpRows.length - 1].elemen : 'Elemen Pembelajaran');
@@ -255,9 +309,9 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
       capaianPembelajaran: standardCp,
       materi: standardMateri,
       jp: numJp,
-      fase: faseVal || detectedPhase || 'E',
-      kelas: kelasVal || detectedClass || 'X',
-      semester: semesterVal || '1 (Ganjil)',
+      fase: faseAkhir,
+      kelas: kelasAkhir,
+      semester: semesterAkhir,
       lintasDisiplin: lintasVal,
       tujuanPembelajaran: tpVal || undefined,
       alurPembelajaran: alurVal || undefined,
@@ -272,9 +326,9 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
         alurPembelajaran: alurVal,
         materi: standardMateri,
         jp: numJp,
-        fase: faseVal || detectedPhase || 'E',
-        kelas: kelasVal || detectedClass || 'X',
-        semester: semesterVal || '1 (Ganjil)',
+        fase: faseAkhir,
+        kelas: kelasAkhir,
+        semester: semesterAkhir,
         lintasDisiplin: lintasVal,
         kesiapanPesertaDidik: kesiapanVal,
         karakteristikMateri: karakteristikVal,
@@ -302,7 +356,7 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
   }
 
   if (cpRows.length === 0) {
-    throw new Error('Tidak ada data yang dapat diekstrak dari file Excel. Pastikan terdapat kolom Elemen, Capaian Pembelajaran, dan Materi.');
+    throw new Error('Tidak ada data yang dapat diekstrak dari file Excel. Isi minimal kolom Elemen, CP, Lingkup Materi Pokok, dan Alokasi Waktu (JP) pada lembar pertama.');
   }
 
   return {
@@ -313,6 +367,8 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
     detectedClass,
     detectedPhase,
     detectedCategory,
+    detectedSemester,
+    detectedJenjang: meta.jenjang,
   };
 }
 
@@ -322,7 +378,7 @@ export function parseWorksheetRows(rawAoA: any[][]): ParsedExcelResult {
  * 1. 'cp'  : Format Capaian Pembelajaran (CP, Elemen, Materi, JP, Fase, Kelas)
  * 2. 'rpp' : Format RPP Terintegrasi (Lengkap dengan CP, ATP, Materi, Metode, Sintaks Pembelajaran, dan Asesmen)
  */
-export async function parseExcelFile(file: File): Promise<ParsedExcelResult> {
+export async function parseExcelFile(file: File, defaults: DefaultUnggahan = {}): Promise<ParsedExcelResult> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -338,7 +394,7 @@ export async function parseExcelFile(file: File): Promise<ParsedExcelResult> {
         // Convert to array of arrays to find real header row
         const rawAoA: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
 
-        resolve(parseWorksheetRows(rawAoA));
+        resolve(parseWorksheetRows(rawAoA, defaults));
       } catch (err: any) {
         reject(new Error(err.message || 'Gagal memproses file Excel'));
       }
@@ -349,371 +405,169 @@ export async function parseExcelFile(file: File): Promise<ParsedExcelResult> {
   });
 }
 
-/**
- * 1. DOWNLOAD TEMPLATE FORMAT EXCEL ATP (Alur Tujuan Pembelajaran)
- * Format standar resmi bagi guru memasukkan Elemen, CP, ATP/TP, Materi, JP, Fase, Kelas, dan Semester.
- */
-export function downloadAtpExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = 'kejuruan') {
-  const wb = XLSX.utils.book_new();
+/* ------------------------------------------------------------------------------------------------
+ * SATU TEMPLATE EXCEL UNTUK ATP DAN RPP (semua jenjang SD/MI sampai SMA/MA/SMK/MAK)
+ *
+ * Satu baris = satu unit materi = satu ATP + satu RPP. Hanya 4 kolom yang wajib; kolom lain opsional
+ * dan disusun otomatis bila kosong. Unduhan hanya lewat satu tombol (Langkah 1): bila belum ada data
+ * yang terunggah hasilnya template kosong, bila sudah ada hasilnya data Anda dalam format yang sama
+ * sehingga bisa diedit di Excel lalu diunggah lagi.
+ * ---------------------------------------------------------------------------------------------- */
 
-  let templateTitle = '';
-  let filename = '';
-  let sampleDataRows: any[][] = [];
+/** [kolom, status, penjelasan] untuk lembar Petunjuk, urut sesuai RPP_TEMPLATE_HEADERS. */
+const PETUNJUK_KOLOM: [string, string, string][] = [
+  ['No / Unit', 'Wajib', 'Nomor urut. Satu baris = satu unit materi = satu RPP.'],
+  ['Elemen', 'Wajib', 'Elemen / aspek / strand dari Capaian Pembelajaran.'],
+  ['CP', 'Wajib', 'Capaian Pembelajaran sesuai fase (salin dari dokumen CP resmi).'],
+  ['ATP / TP', 'Disarankan', 'Tujuan pembelajaran bernomor, satu per baris: "1. ...", "2. ...". Setiap nomor menjadi satu baris ATP. Kosong = disusun otomatis.'],
+  ['Tahapan Alur', 'Opsional', 'Urutan belajar, mis. "Tahap 1: ..., Tahap 2: ...". Tahap dipasangkan dengan TP bernomor sama.'],
+  ['Lingkup Materi Pokok', 'Wajib', 'Judul materi unit ini. Pisahkan sub-materi dengan koma.'],
+  ['Alokasi Waktu (JP)', 'Wajib', 'Jumlah jam pelajaran, hanya angka.'],
+  ['Fase', 'Opsional', 'Huruf A sampai F. Kosong = mengikuti kelas.'],
+  ['Kelas', 'Opsional', 'Angka romawi I sampai XII. Kosong = mengikuti Identitas.'],
+  ['Semester', 'Opsional', '1 (Ganjil) atau 2 (Genap).'],
+  ['Lintas Disiplin Ilmu', 'Opsional', 'Mapel/bidang lain yang terkait.'],
+  ['Kesiapan Murid', 'Opsional', 'Minat, gaya belajar, dan lingkungan murid.'],
+  ['Karakteristik Materi', 'Opsional', 'Sifat materi (konseptual, prosedural, praktik, dll).'],
+  ['Dimensi Profil Lulusan', 'Opsional', 'Pisahkan dengan koma, mis. Penalaran Kritis, Kreativitas, Kolaborasi.'],
+  ['Metode & Model', 'Opsional', 'Mis. PBL, PjBL, Discovery Learning.'],
+  ['Kemitraan & Orang Tua', 'Opsional', 'Format: "Mitra: ... Peran Ortu: ...". Mitra bisa narasumber, komunitas, atau dunia kerja.'],
+  ['Lingkungan Belajar', 'Opsional', 'Format: "Ruang Fisik: ... Ruang Virtual: ...".'],
+  ['Pemanfaatan Digital', 'Opsional', 'Aplikasi/perangkat yang dipakai.'],
+  ['Sintaks Pendahuluan (Mindful)', 'Opsional', 'Langkah kegiatan awal, satu langkah per baris atau bernomor.'],
+  ['Sintaks Inti 1 (Memahami & Eksplorasi)', 'Opsional', 'Kegiatan inti bagian 1.'],
+  ['Sintaks Inti 2 (Mengaplikasi & Merefleksi)', 'Opsional', 'Kegiatan inti bagian 2.'],
+  ['Sintaks Penutup', 'Opsional', 'Kegiatan penutup dan refleksi.'],
+  ['Asesmen Awal (Diagnostik)', 'Opsional', 'Asesmen sebelum pembelajaran.'],
+  ['Asesmen Proses (Formatif)', 'Opsional', 'Asesmen selama pembelajaran.'],
+  ['Asesmen Akhir (Sumatif)', 'Opsional', 'Asesmen di akhir unit.'],
+  ['Pengayaan dan Remedial', 'Opsional', 'Format: "Pengayaan: ... Remedial: ...".'],
+  ['Tabel Hasil Eksplorasi', 'Opsional', 'Format: "Judul :: Kolom1 | Kolom2 :: Data1a | Data1b ; Data2a | Data2b".'],
+  ['Tautan Materi', 'Opsional', 'Diisi otomatis dari Langkah Materi bila Anda memakai media blog.'],
+  ['Kode Embed Materi', 'Opsional', 'Idem.'],
+  ['Tautan LKPD', 'Opsional', 'Idem.'],
+  ['Kode Embed LKPD', 'Opsional', 'Idem.'],
+  ['Kode Embed Rubrik', 'Opsional', 'Idem.'],
+];
 
-  if (type === 'umum') {
-    templateTitle = 'FORMAT EXCEL ATP MAPEL NORMATIF-ADAPTIF / UMUM';
-    filename = 'Template_ATP_Mapel_Umum.xlsx';
-    sampleDataRows = [
-      [
-        1,
-        'Menyimak dan Berbicara (Listening & Speaking)',
-        'Pada akhir fase F, murid mampu menggunakan bahasa Inggris untuk berkomunikasi dalam situasi kerja dan sosial, menangani pertanyaan pelanggan (handling inquiries & complaints), berpartisipasi dalam diskusi kelompok kerja, serta melakukan presentasi proyek kejuruan dengan percaya diri.',
-        '1. Menganalisis frasa profesional dalam menangani keluhan pelanggan.\n2. Mensimulasikan percakapan kerja dengan percaya diri dan santun.',
-        'Tahap 1: Video simulasi, Tahap 2: Analisis frasa kunci, Tahap 3: Roleplay berpasangan, Tahap 4: Refleksi 3-2-1',
-        'Workplace Conversations, Asking & Giving Opinions, Handling Inquiries and Complaints, Job Interview Simulation',
-        16,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Bahasa Inggris, Komunikasi Bisnis, dan Kejuruan Terkait',
-      ],
-      [
-        2,
-        'Membaca dan Memirsa (Reading & Viewing)',
-        'Pada akhir fase F, murid mampu memahami, menganalisis, dan mengevaluasi teks informatif, manual instruksi teknis (Technical Operating Manuals / SOP), email bisnis, serta artikel industri berbahasa Inggris secara tepat.',
-        '1. Menelaah manual operasional mesin dan SOP industri berbahasa Inggris.\n2. Menemukan informasi rinci dalam korespondensi bisnis digital.',
-        'Tahap 1: Skimming & scanning manual, Tahap 2: Glosarium istilah teknis, Tahap 3: Diskusi kelompok, Tahap 4: Presentasi temuan',
-        'Reading Technical Specifications & User Manuals, Understanding Business Emails, Procedural Text in Vocational Context',
-        14,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Bahasa Inggris Terapan dan Literasi Digital',
-      ],
-      [
-        3,
-        'Menulis dan Mempresentasikan (Writing & Presenting)',
-        'Pada akhir fase F, murid mampu memproduksi teks tertulis resmi seperti surat lamaran kerja (Application Letter), resume / Curriculum Vitae (CV), laporan hasil pekerjaan (Work Progress Report), serta mempresentasikannya dengan percaya diri.',
-        '1. Menyusun curriculum vitae (CV) dan surat lamaran kerja profesional.\n2. Mempresentasikan portofolio kejuruan dalam bahasa Inggris dengan percaya diri.',
-        'Tahap 1: Analisis format standar internasional, Tahap 2: Drafting resume, Tahap 3: Peer review, Tahap 4: Presentasi pitch deck',
-        'Drafting Professional CV & Cover Letter, Work Report Summaries, Project Presentation Pitch Deck',
-        12,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Bahasa Inggris Terapan dan Manajemen Perkantoran',
-      ],
-    ];
-  } else if (type === 'blank') {
-    templateTitle = 'FORMAT EXCEL ATP KOSONG SIAP INPUT';
-    filename = 'Format_ATP_Kosong.xlsx';
-    sampleDataRows = [
-      [1, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
-      [2, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
-      [3, '', '', '', '', '', 18, 'F', 'XI', '1 (Ganjil)', ''],
-    ];
-  } else {
-    templateTitle = 'FORMAT EXCEL ATP MAPEL KEJURUAN (AKL & TSM)';
-    filename = 'Template_ATP_Kejuruan_AKL_TSM.xlsx';
-    sampleDataRows = [
-      [
-        1,
-        'Praktikum Akuntansi Perusahaan Jasa dan Dagang',
-        'Pada akhir fase F, murid mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas.',
-        '1. Menganalisis bukti transaksi keuangan perusahaan dagang secara teliti.\n2. Mengentri transaksi ke dalam jurnal khusus dan memposting ke buku besar utama dan pembantu.',
-        'Tahap 1: Telaah bukti transaksi, Tahap 2: Pencatatan jurnal khusus, Tahap 3: Posting buku besar, Tahap 4: Penyusunan neraca saldo',
-        'Analisis Bukti Transaksi, Jurnal Khusus & Umum, Buku Besar Pembantu, Neraca Lajur 10 Kolom, Laporan Keuangan SAK EMKM',
-        24,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Akuntansi Keuangan, Matematika Bisnis, dan Manajemen Perkantoran',
-      ],
-      [
-        2,
-        'Komputer Akuntansi (Spreadsheet & Software Akuntansi)',
-        'Pada akhir fase F, murid mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet untuk membuat data baru perusahaan, menyusun bagan akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital.',
-        '1. Melakukan setup data awal perusahaan dan bagan akun pada aplikasi akuntansi.\n2. Mengentri transaksi pembelian, penjualan, dan rekonsiliasi kas bank secara digital.',
-        'Tahap 1: Pengenalan interface, Tahap 2: Setup file perusahaan baru, Tahap 3: Entri transaksi, Tahap 4: Cetak laporan digital',
-        'Setup Data Awal Perusahaan, Bagan Akun (COA), Entri Transaksi Pembelian & Penjualan, Rekonsiliasi Bank, Laporan Digital',
-        18,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Komputer Akuntansi dan Teknologi Informasi Komunikasi (TIK)',
-      ],
-      [
-        3,
-        'Akuntansi Lembaga / Instansi Pemerintah & Perpajakan',
-        'Pada akhir fase F, murid mampu memahami struktur akuntansi keuangan lembaga pemerintah, pencatatan transaksi anggaran pendapatan dan belanja daerah (APBD), serta menghitung dan menyusun formulir surat pemberitahuan (SPT) pajak PPh Pasal 21 dan PPN.',
-        '1. Menelaah struktur dokumen APBD dan akun belanja modal pemerintah daerah.\n2. Menghitung PPh Pasal 21 pegawai dan mengisi formulir SPT masa pajak secara cermat.',
-        'Tahap 1: Analisis dokumen APBD, Tahap 2: Perhitungan PTKP & tarif progresif, Tahap 3: Simulasi pengisian SPT, Tahap 4: Diskusi kepatuhan pajak',
-        'Struktur APBD, Jurnal Akuntansi Lembaga, Perhitungan PPh Pasal 21 & PPN, Pengisian Formulir SPT Pajak',
-        12,
-        'Fase F',
-        'XI',
-        '1 (Ganjil)',
-        'Perpajakan, Hukum Administrasi, dan Akuntansi Pemerintah',
-      ],
-    ];
-  }
+/** Satu baris contoh terisi lengkap (netral untuk semua jenjang). Hanya tampil di lembar "Contoh". */
+const CONTOH_BARIS: any[] = [
+  1,
+  'Pemahaman IPAS',
+  'Pada akhir fase B, murid mampu mengidentifikasi siklus air dan menjelaskan pengaruhnya terhadap kehidupan makhluk hidup di lingkungan sekitar.',
+  '1. Murid mampu menjelaskan tahapan siklus air dengan bahasa sendiri.\n2. Murid mampu membuat model sederhana siklus air dan mempresentasikannya.',
+  'Tahap 1: Mengamati fenomena hujan, Tahap 2: Membuat model siklus air, Tahap 3: Presentasi dan refleksi',
+  'Siklus Air, Peran Air bagi Makhluk Hidup',
+  8,
+  'B',
+  'IV',
+  '1 (Ganjil)',
+  'Bahasa Indonesia dan Seni Rupa',
+  'Minat: percobaan sederhana. Gaya belajar: visual dan kinestetik. Lingkungan: sekitar sekolah dan rumah.',
+  'Materi konseptual dengan contoh konkret yang dapat diamati langsung.',
+  'Penalaran Kritis, Kreativitas, Kolaborasi',
+  'Problem-Based Learning (PBL)',
+  'Mitra: Petani atau pengelola sumber air di sekitar sekolah. Peran Ortu: Mendampingi pengamatan air di rumah.',
+  'Ruang Fisik: Ruang kelas dan halaman sekolah. Ruang Virtual: Kelas daring sekolah.',
+  'Video pendek, gambar, dan lembar kerja digital',
+  '1. Guru membuka dengan salam dan doa.\n2. Guru memeriksa kehadiran dan kesiapan murid.\n3. Guru menunjukkan video hujan dan bertanya: "Dari mana air hujan berasal?"\n4. Guru menyampaikan tujuan pembelajaran.',
+  'Murid mengamati percobaan air yang dipanaskan dan didinginkan, lalu mencatat hasil pengamatan.',
+  'Murid membuat model siklus air secara berkelompok dan mempresentasikannya.',
+  'Murid menuliskan 3 hal yang dipelajari, 2 pertanyaan, dan 1 rencana tindak lanjut. Guru memberi penguatan.',
+  'Tanya jawab lisan tentang pengalaman murid dengan hujan.',
+  'Observasi diskusi kelompok dan ketepatan model yang dibuat.',
+  'Tes tertulis singkat dan penilaian produk model siklus air.',
+  'Pengayaan: Membuat poster hemat air. Remedial: Pendampingan dengan gambar bertahap.',
+  'Hasil Pengamatan Percobaan :: Perlakuan | Hasil Pengamatan :: Air dipanaskan | Muncul uap ; Uap didinginkan | Terbentuk titik air',
+  '',
+  '',
+  '',
+  '',
+  '',
+];
 
-  const templateData = [
-    [templateTitle],
-    ['PETUNJUK PENGISIAN FORMAT ATP: Isi Elemen, CP, ATP / TP (bernomor, satu TP per nomor), Tahapan Alur, Lingkup Materi Pokok, Alokasi Waktu (JP), Fase, Kelas, Semester, dan Lintas Disiplin Ilmu.'],
-    ['Setiap nomor pada kolom ATP / TP menjadi satu baris ATP; tiap Tahap pada kolom Tahapan Alur dipasangkan dengan TP yang bernomor sama. Bila kosong, sistem menyusunnya otomatis dari CP dan materi.'],
-    [],
-    ['No / Unit', 'Elemen', 'CP', 'ATP / TP', 'Tahapan Alur', 'Lingkup Materi Pokok', 'Alokasi Waktu (JP)', 'Fase', 'Kelas', 'Semester', 'Lintas Disiplin Ilmu'],
-    ...sampleDataRows,
+/** Baris keterangan (jenjang, mapel, kelas, fase, semester) di atas header, dibaca kembali saat diunggah. */
+export function bangunMetaRows(identity?: Partial<SchoolIdentity> | null): any[][] {
+  return [
+    ['Jenjang', labelJenjang(getJenjang(identity))],
+    ['Mata Pelajaran', identity?.mataPelajaran || ''],
+    ['Kelas', identity?.kelas || ''],
+    ['Fase', identity?.fase || ''],
+    ['Semester', identity?.semester || ''],
   ];
-
-  const ws = XLSX.utils.aoa_to_sheet(templateData);
-
-  ws['!cols'] = [
-    { wch: 6 },
-    { wch: 32 },
-    { wch: 55 },
-    { wch: 45 },
-    { wch: 35 },
-    { wch: 40 },
-    { wch: 18 },
-    { wch: 10 },
-    { wch: 10 },
-    { wch: 14 },
-    { wch: 35 },
-  ];
-
-  XLSX.utils.book_append_sheet(wb, ws, 'Format_ATP');
-  XLSX.writeFile(wb, filename);
 }
 
-// Alias untuk kompatibilitas ke belakang
-export const downloadCpExcelTemplate = downloadAtpExcelTemplate;
+const JUDUL_TEMPLATE = 'TEMPLATE EXCEL ATP DAN RPP (SD/MI - SMP/MTs - SMA/MA - SMK/MAK)';
+const CATATAN_TEMPLATE = [
+  'Satu baris = satu unit materi = satu ATP dan satu RPP. Isi minimal kolom Elemen, CP, Lingkup Materi Pokok, dan Alokasi Waktu (JP); kolom lain boleh dikosongkan dan akan disusun otomatis.',
+  'Keterangan di bawah (Jenjang, Mata Pelajaran, Kelas, Fase, Semester) terbaca otomatis saat diunggah. Lihat lembar "Petunjuk" dan "Contoh".',
+];
+
+/** Isi lembar utama (pure, bisa diuji tanpa peramban). Header selalu RPP_TEMPLATE_HEADERS. */
+export function bangunLembarUtama(identity: Partial<SchoolIdentity> | null | undefined, dataRows: any[][]): any[][] {
+  const kosong: any[][] = [1, 2, 3].map((n) => [n]);
+  return [
+    [JUDUL_TEMPLATE],
+    [CATATAN_TEMPLATE[0]],
+    [CATATAN_TEMPLATE[1]],
+    ...bangunMetaRows(identity),
+    [],
+    RPP_TEMPLATE_HEADERS,
+    ...(dataRows.length > 0 ? dataRows : kosong),
+  ];
+}
+
+function tambahLembarPendamping(wb: XLSX.WorkBook) {
+  const petunjuk: any[][] = [
+    ['PETUNJUK PENGISIAN'],
+    ['Hanya satu template untuk ATP dan RPP. Kolom bertanda Wajib harus diisi; kolom Opsional boleh kosong.'],
+    [],
+    ['Kolom', 'Status', 'Cara mengisi'],
+    ...PETUNJUK_KOLOM,
+  ];
+  const wsP = XLSX.utils.aoa_to_sheet(petunjuk);
+  wsP['!cols'] = [{ wch: 40 }, { wch: 12 }, { wch: 95 }];
+  XLSX.utils.book_append_sheet(wb, wsP, 'Petunjuk');
+
+  const wsC = XLSX.utils.aoa_to_sheet([
+    ['CONTOH PENGISIAN (lembar ini tidak ikut terbaca saat diunggah; salin pola barisnya ke lembar ATP_RPP)'],
+    [],
+    RPP_TEMPLATE_HEADERS,
+    CONTOH_BARIS,
+  ]);
+  wsC['!cols'] = RPP_TEMPLATE_WIDTHS.map((wch) => ({ wch }));
+  XLSX.utils.book_append_sheet(wb, wsC, 'Contoh');
+}
+
+const namaBerkas = (s: string | undefined): string => (s || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
 /**
- * 2. DOWNLOAD TEMPLATE FORMAT EXCEL RPP TERINTEGRASI (Semua Kolom Lengkap)
- * Format terintegrasi penuh: CP, ATP/TP, Materi, Metode, Sintaks Pembelajaran, dan Asesmen.
+ * SATU-SATUNYA unduhan Excel aplikasi.
+ * - Belum ada unit: unduh template (kosong, siap diisi).
+ * - Sudah ada unit: unduh data Anda dalam format yang sama (bisa diedit lalu diunggah kembali).
  */
-export function downloadRppExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = 'kejuruan') {
+export function unduhExcelTerpadu(
+  identity: SchoolIdentity,
+  modulList: ModulAjarData[] = [],
+  atpList?: AlurTujuanPembelajaranItem[]
+): 'template' | 'data' {
   const wb = XLSX.utils.book_new();
-
-  let templateTitle = '';
-  let filename = '';
-  let sampleRows: any[][] = [];
-
-  if (type === 'umum') {
-    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL UMUM)';
-    filename = 'Template_RPP_DeepLearning_Mapel_Umum.xlsx';
-    sampleRows = [
-      [
-        1,
-        'Menyimak dan Berbicara (Listening & Speaking)',
-        'Pada akhir fase F, murid mampu menggunakan bahasa Inggris untuk berkomunikasi dalam situasi kerja dan sosial, menangani pertanyaan pelanggan (handling inquiries & complaints), berpartisipasi dalam diskusi kelompok kerja, serta melakukan presentasi proyek kejuruan dengan percaya diri.',
-        '1. Murid mampu menganalisis frasa profesional dalam menangani keluhan pelanggan (handling inquiries & complaints).\n2. Murid mampu mempraktikkan simulasi komunikasi percakapan kerja dengan percaya diri dan santun.',
-        'Tahap 1: Pengamatan video simulasi pelanggan, Tahap 2: Analisis frasa kunci, Tahap 3: Roleplay berpasangan, Tahap 4: Refleksi 3-2-1.',
-        'Workplace Communication: Handling Inquiries and Complaints',
-        16,
-        'F',
-        'XI',
-        '1 (Ganjil)',
-        'Bahasa Inggris Bisnis dan Pelayanan Konsumen',
-        'Minat: Percakapan interaktif, video roleplay, media sosial. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: Sekitar sekolah.',
-        'Materi konseptual mengenai etika komunikasi profesional dan aplikatif berupa simulasi percakapan di tempat kerja secara langsung.',
-        'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Komunikasi',
-        'Problem-Based Learning (PBL) dan Roleplay Simulation terstruktur',
-        'Mitra DUDI: Dunia Usaha & Industri Perdagangan Batang. Peran Ortu: Pendampingan rekaman video latihan mandiri.',
-        'Ruang Fisik: Kelas kolaboratif melingkar. Ruang Virtual: Google Classroom & audio script podcast digital.',
-        'Google Classroom, Google Voice Recorder, YouTube Vocational Learning',
-        '1. Guru membuka pelajaran dengan salam, doa, dan menyapa murid.\n2. Guru memeriksa kehadiran dan kesiapan emosional murid.\n3. Guru memutar cuplikan 2 menit rekaman percakapan pelanggan komplain, lalu mengajukan pertanyaan pemantik: "Bagaimana cara merespon pelanggan marah secara profesional?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
-        'Meaningful Learning: Murid berkelompok menganalisis naskah transkrip keluhan pelanggan, membedah ungkapan empati dan solutif, serta menyusun tabel frasa profesional.',
-        'Joyful Learning: Setiap pasangan melakukan simulasi roleplay "Customer Service vs Client" dengan skenario acak menyenangkan, dilanjutkan saling memberikan umpan balik konstruktif (peer assessment).',
-        'Refleksi 3-2-1: 3 frasa kerja paling bermanfaat, 2 kesulitan artikulasi yang dihadapi, 1 strategi perbaikan. Guru memberi kesimpulan dan apresiasi.',
-        'Kuis lisan awal 5 pertanyaan singkat tentang salam dan frasa dasar percakapan kantor.',
-        'Formatif: Observasi keaktifan diskusi, rubrik penilaian pelafalan (pronunciation), kelancaran (fluency), dan kesopanan saat roleplay.',
-        'Sumatif: Unjuk kerja rekaman video roleplay skenario penanganan komplain pelanggan (LKPD 1) dan tes tertulis pemahaman teks.',
-        'Pengayaan: Penugasan menyusun naskah simulasi wawancara kerja (Job Interview). Remedial: Bimbingan pelafalan frasa dasar dengan pendampingan teman sebaya.',
-        'Tabel Analisis Ungkapan Komplain :: Situasi Kasus Komplain | Ungkapan Standar SOP Penanganan :: Barang Rusak Saat Pengiriman | We sincerely apologize for the inconvenience and will replace it immediately ; Keterlambatan Pengiriman | Let me check your tracking number and expedite the delivery ; Kesalahan Jumlah Pesanan | We will dispatch the remaining items at no additional cost',
-        'https://guru.kemdikbud.go.id/',
-        '<iframe width="100%" height="380" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>',
-        'https://docs.google.com/document/d/1sample-lkpd-bahasa-inggris/preview',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_sample/viewform?embedded=true" width="100%" height="480"></iframe>',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_rubrik/viewform?embedded=true" width="100%" height="480"></iframe>',
-      ],
-    ];
-  } else if (type === 'blank') {
-    templateTitle = 'FORMAT EXCEL RPP TERINTEGRASI KOSONG SIAP INPUT';
-    filename = 'Format_RPP_Terintegrasi_Kosong.xlsx';
-    sampleRows = [
-      [
-        1, '', '', '', '', '', 12, 'F', 'XI', '1 (Ganjil)',
-        '', '', '', 'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian',
-        'Problem-Based Learning (PBL)', '', '', 'Google Classroom',
-        '', '', '', '', '', '', '', '', '', '', '', '', '', '',
-      ],
-    ];
-  } else {
-    templateTitle = 'FORMAT EXCEL RPP DEEP LEARNING TERINTEGRASI (MAPEL KEJURUAN AKL/TSM)';
-    filename = 'Template_RPP_DeepLearning_Kejuruan_AKL_TSM.xlsx';
-    sampleRows = [
-      [
-        1,
-        'Praktikum Akuntansi Perusahaan Jasa dan Dagang',
-        'Pada akhir fase F, murid mampu menganalisis dokumen sumber dan pendukung transaksi keuangan, mencatat transaksi ke jurnal khusus dan umum, memposting ke buku besar utama dan pembantu, menyusun neraca lajur, serta menyusun laporan keuangan laba rugi, perubahan ekuitas, neraca, dan arus kas.',
-        '1. Murid mampu menganalisis keabsahan bukti transaksi keuangan perusahaan dagang secara teliti dan kritis.\n2. Murid mampu mencatat bukti transaksi ke dalam jurnal khusus (pembelian, penjualan, penerimaan, dan pengeluaran kas) sesuai SAK EMKM.',
-        'Tahap 1: Pengamatan bukti transaksi riil, Tahap 2: Analisis rekening akun debit/kredit, Tahap 3: Entri jurnal khusus kelompok, Tahap 4: Verifikasi silang saldo.',
-        'Analisis Dokumen Transaksi dan Pencatatan Jurnal Khusus Perusahaan Dagang',
-        18,
-        'F',
-        'XI',
-        '1 (Ganjil)',
-        'Akuntansi Keuangan, Matematika Bisnis, dan Manajemen Perkantoran',
-        'Minat: Literasi finansial, spreadsheet akuntansi, wirausaha. Gaya belajar: campuran visual, auditori, dan kinestetik. Lingkungan: UMKM & Lembaga Keuangan sekitar sekolah.',
-        'Materi konseptual prinsip debet-kredit yang terintegrasi secara aplikatif dengan pencatatan pembukuan riil usaha dagang/jasa.',
-        'Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Integritas',
-        'Problem-Based Learning (PBL) berbasis dokumen transaksi otentik',
-        'Mitra DUDI: Kantor Akuntan Publik & Bank Mini sekolah. Peran Ortu: Pendampingan observasi pencatatan keuangan usaha di rumah.',
-        'Ruang Fisik: Lab Akuntansi / Bengkel Kejuruan berstandar 5S. Ruang Virtual: Google Classroom & Spreadsheet Kolaboratif.',
-        'Google Classroom, Spreadsheet Keuangan / Software Komputer Akuntansi, LCD Proyektor',
-        '1. Guru membuka pelajaran dengan salam, doa, dan mengajak murid berkesadaran.\n2. Guru memeriksa kehadiran serta kesiapan fisik dan mental murid.\n3. Guru menampilkan kuitansi dan faktur bermasalah, lalu mengajukan pertanyaan pemantik nalar kritis: "Apa dampak bagi pemilik usaha bila dokumen ini salah catat?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
-        'Meaningful Learning: Murid berkelompok mengamati satu bundel bukti transaksi nyata. Murid mengidentifikasi nama akun, menghitung nominal, menganalisis posisi debet/kredit, dan mengisi lembar kerja analisis transaksi.',
-        'Joyful Learning: Setiap kelompok berlomba melakukan pencatatan ke lembar jurnal khusus berformat standar industri dengan pembagian peran terstruktur (analis bukti, pencatat jurnal, dan verifikator saldo), dilanjutkan verifikasi silang antar-kelompok.',
-        'Refleksi 3-2-1 & Kaizen: 3 akun yang paling sering tertukar debet/kreditnya, 2 langkah pencegahan salah catat, 1 komitmen ketelitian kerja akuntansi. Guru memberi penguatan konsep SAK EMKM.',
-        'Asesmen Awal: Tanya jawab lisan 5 butir soal mengenai saldo normal akun harta, utang, modal, pendapatan, dan beban.',
-        'Asesmen Formatif: Lembar observasi diskusi kelompok, rubrik keterampilan analisis bukti transaksi, dan ketepatan entri jurnal khusus.',
-        'Asesmen Sumatif: Penilaian hasil lembar kerja job sheet (LKPD 1) pencatatan 15 transaksi komprehensif ke jurnal khusus dan tes formatif tertulis.',
-        'Pengayaan: Penugasan entri bukti transaksi penyesuaian (adjusting entries) ke spreadsheet mandiri. Remedial: Pendampingan analisis debet-kredit dengan kartu bantu akun.',
-        'Tabel Rekapitulasi Bukti Transaksi :: Jenis Bukti Transaksi | Akun Debet / Kredit Terkait :: Faktur Penjualan No. F-01 | Piutang Dagang (D) / Penjualan (K) ; Bukti Kas Masuk No. BKM-01 | Kas di Bank (D) / Piutang Dagang (K) ; Nota Kontan Pembelian | Persediaan Barang (D) / Kas (K)',
-        'https://guru.kemdikbud.go.id/',
-        '<iframe width="100%" height="380" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>',
-        'https://docs.google.com/document/d/1sample-lkpd-akuntansi/preview',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_sample/viewform?embedded=true" width="100%" height="480"></iframe>',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_rubrik/viewform?embedded=true" width="100%" height="480"></iframe>',
-      ],
-      [
-        2,
-        'Komputer Akuntansi (Spreadsheet & Software Akuntansi)',
-        'Pada akhir fase F, murid mampu mengoperasikan aplikasi komputer akuntansi dan spreadsheet untuk membuat data baru perusahaan, menyusun bagan akun (Chart of Accounts), mengelola kartu piutang/utang, mengentri saldo awal dan transaksi penyesuaian, serta mencetak laporan keuangan digital.',
-        '1. Murid mampu membuat file data baru perusahaan dan menyusun daftar akun (Chart of Accounts) pada aplikasi akuntansi.\n2. Murid mampu mengentri saldo awal neraca dan daftar pelanggan/pemasok secara presisi.',
-        'Tahap 1: Eksplorasi menu software, Tahap 2: Input profil perusahaan & COA, Tahap 3: Entri saldo buku pembantu, Tahap 4: Pengecekan keseimbangan neraca (Historical Balancing = 0).',
-        'Setup Data Baru Perusahaan dan Chart of Accounts (COA) Digital',
-        18,
-        'F',
-        'XI',
-        '1 (Ganjil)',
-        'Komputer Akuntansi dan Teknologi Informasi Terapan (TIK)',
-        'Minat: Aplikasi software komputer, spreadsheet, teknologi digital. Gaya belajar: dominan kinestetik (praktikum), didukung visual dan auditori.',
-        'Materi aplikatif praktikum komputer akuntansi yang menuntut ketelitian tinggi, pemahaman alur sistem, dan kepatuhan SOP digital.',
-        'Penalaran Kritis, Kemandirian, Kreativitas, Teliti',
-        'Project-Based Learning (PjBL) simulasi pendirian pembukuan digital perusahaan',
-        'Mitra DUDI: CV/PT Mitra Rekanan dan Software House Akuntansi. Peran Ortu: Menjaga kedisiplinan belajar komputer.',
-        'Ruang Fisik: Laboratorium Komputer sekolah ber-AC dan berstandar K3LH. Ruang Virtual: Google Classroom.',
-        'Software Komputer Akuntansi, Aplikasi Spreadsheet Google Sheets / Excel, Cloud Drive',
-        '1. Guru membuka pelajaran dengan salam dan doa bersama.\n2. Guru memeriksa kehadiran dan kerapian ruang lab (budaya 5S).\n3. Guru menayangkan studi kasus perbandingan efisiensi pembukuan manual vs digital, lalu mengajukan pertanyaan pemantik: "Mengapa dunia industri saat ini beralih total ke software akuntansi?"\n4. Guru menyampaikan tujuan pembelajaran dan aktivitas yang akan dilakukan.',
-        'Meaningful Learning: Murid membuka lembar profil usaha dagang "Batang Sejahtera" dan mengikuti demonstrasi guru dalam membuat data baru perusahaan, menentukan periode akuntansi 13 bulan, serta menyusun struktur akun.',
-        'Joyful Learning: Murid secara mandiri dan saling berpasangan (peer-tutoring) menyelesaikan penginputan 35 akun dan menguji saldo awal sampai Historical Balancing menunjukkan angka 0 (seimbang).',
-        'Refleksi 3-2-1: 3 menu utama yang dikuasai, 2 kendala saat import akun, 1 trik cepat mencari selisih saldo. Guru memberikan verifikasi dan file cadangan (backup).',
-        'Asesmen Awal: Pengecekan kesiapan login akun komputer dan pengetahuan dasar penggolongan kode akun akuntansi.',
-        'Asesmen Formatif: Observasi unjuk kerja proses di komputer lab, kecepatan setup akun, dan ketepatan konfigurasi link account.',
-        'Asesmen Sumatif: Job Sheet praktik mandiri setup data awal perusahaan dan pembuatan laporan daftar akun digital.',
-        'Pengayaan: Penugasan kustomisasi format laporan neraca dan laba rugi ke bentuk PDF siap cetak. Remedial: Praktik ulang setup bagan akun dengan panduan modul bergambar.',
-        'Tabel Bagan Akun Digital :: Kode Akun (COA) | Klasifikasi & Saldo Normal :: 1-1100 Kas di Bank | Harta Lancar (Debet) ; 1-1200 Piutang Dagang | Harta Lancar (Debet) ; 2-1100 Utang Dagang | Kewajiban Lancar (Kredit)',
-        'https://guru.kemdikbud.go.id/',
-        '<iframe width="100%" height="380" src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>',
-        'https://docs.google.com/document/d/1sample-lkpd-komputer-akuntansi/preview',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_sample/viewform?embedded=true" width="100%" height="480"></iframe>',
-        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSc_rubrik/viewform?embedded=true" width="100%" height="480"></iframe>',
-      ],
-    ];
-  }
-
-  const headers = RPP_TEMPLATE_HEADERS;
-
-  const templateData = [
-    [templateTitle],
-    ['PETUNJUK PENGISIAN FORMAT RPP TERINTEGRASI: Seluruh kolom di bawah ini terhubung langsung dengan dokumen RPP Deep Learning dan ATP.'],
-    ['Setiap baris mewakili 1 Unit Dokumen RPP terpisah. Saat diunggah, dokumen cetak F4 langsung otomatis terisi sesuai kolom ini.'],
-    [],
-    headers,
-    ...sampleRows,
-  ];
-
-  const ws = XLSX.utils.aoa_to_sheet(templateData);
-
+  const adaData = modulList.length > 0;
+  const rows = adaData ? bangunBarisData(modulList, identity, atpList) : [];
+  const ws = XLSX.utils.aoa_to_sheet(bangunLembarUtama(identity, rows));
   ws['!cols'] = RPP_TEMPLATE_WIDTHS.map((wch) => ({ wch }));
+  XLSX.utils.book_append_sheet(wb, ws, 'ATP_RPP');
+  tambahLembarPendamping(wb);
 
-  XLSX.utils.book_append_sheet(wb, ws, 'Format_RPP_Terintegrasi');
-  XLSX.writeFile(wb, filename);
+  if (adaData) {
+    const nama = [namaBerkas(identity.mataPelajaran), namaBerkas(identity.schoolName)].filter(Boolean).join('_');
+    XLSX.writeFile(wb, `ATP_RPP${nama ? `_${nama}` : ''}.xlsx`);
+    return 'data';
+  }
+  XLSX.writeFile(wb, 'Template_ATP_RPP.xlsx');
+  return 'template';
 }
 
-/**
- * Backward compatibility alias for downloading CP template
- */
-export function downloadExcelTemplate(type: 'kejuruan' | 'umum' | 'blank' = 'kejuruan') {
-  downloadCpExcelTemplate(type);
-}
-
-/**
- * Exports generated ATP matrix to an Excel workbook
- */
-export function exportAtpToExcel(atpList: AlurTujuanPembelajaranItem[], identity: SchoolIdentity) {
-  const wb = XLSX.utils.book_new();
-
-  const rows = [
-    ['ALUR TUJUAN PEMBELAJARAN (ATP) - KURIKULUM MERDEKA'],
-    [(identity.schoolName || '').toUpperCase()],
-    [],
-    ['Kategori Mapel', ':', identity.kategoriMapel === 'umum' ? 'Normatif-Adaptif (Mata Pelajaran Umum)' : 'Kejuruan (Mata Pelajaran Produktif)'],
-    ['Program Keahlian', ':', identity.programKeahlian],
-    ['Konsentrasi Keahlian', ':', identity.konsentrasiKeahlian],
-    ['Mata Pelajaran', ':', identity.mataPelajaran],
-    ['Fase / Kelas / Semester', ':', `Fase ${identity.fase} / Kelas ${identity.kelas} / Semester ${identity.semester}`],
-    ['Tahun Pelajaran', ':', identity.tahunPelajaran],
-    ['Guru Pengampu', ':', `${identity.namaGuru}${identity.nipGuru && identity.nipGuru.trim() ? ` (${identity.jenisIdGuru ?? 'NIP'}: ${identity.nipGuru})` : ''}`],
-    [],
-    [
-      'Kode TP',
-      'Elemen',
-      'Capaian Pembelajaran (CP)',
-      'Lingkup Materi',
-      'Tujuan Pembelajaran (TP)',
-      'Alur Tujuan Pembelajaran (ATP)',
-      'Dimensi Profil Lulusan',
-      'Alokasi Waktu (JP)',
-      'Rencana Asesmen Formatif & Sumatif',
-    ],
-  ];
-
-  atpList.forEach((item) => {
-    rows.push([
-      item.kodeTp,
-      item.elemen,
-      item.capaianPembelajaran,
-      item.lingkupMateri,
-      item.tujuanPembelajaran,
-      item.alurTujuanPembelajaran,
-      item.profilPelajarPancasila.join(', '),
-      String(item.alokasiWaktuJp),
-      `Formatif: ${item.asesmenRencana.formatif} | Sumatif: ${item.asesmenRencana.sumatif}`,
-    ]);
-  });
-
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = [
-    { wch: 10 },
-    { wch: 28 },
-    { wch: 45 },
-    { wch: 30 },
-    { wch: 45 },
-    { wch: 45 },
-    { wch: 25 },
-    { wch: 16 },
-    { wch: 40 },
-  ];
-
-  XLSX.utils.book_append_sheet(wb, ws, 'ATP');
-  const safeSubject = identity.mataPelajaran.replace(/[^a-zA-Z0-9]/g, '_');
-  XLSX.writeFile(wb, `ATP_${safeSubject}_${identity.tahunPelajaran.replace('/', '-')}.xlsx`);
-}
 
 /** Tautan bawaan generator yang bukan tautan sungguhan; tidak ikut diekspor. */
 const isPlaceholderLink = (u: string | undefined): boolean =>
@@ -743,20 +597,16 @@ function tabelEksplorasiKeSel(t?: { judul: string; kolom: [string, string]; data
 }
 
 /**
- * Exports all active RPP units to the full integrated Excel format.
- * Kolom, nama header, dan urutannya SAMA dengan template RPP Terintegrasi, sehingga hasil ekspor
- * bisa diunggah kembali tanpa kehilangan kolom (termasuk Tahapan Alur, Tabel Eksplorasi, tautan, dan embed).
+ * Susun baris data dari seluruh unit RPP aktif. Kolom, nama header, dan urutannya SAMA dengan template,
+ * sehingga hasil unduhan bisa diunggah kembali tanpa kehilangan kolom (termasuk Tahapan Alur,
+ * Tabel Eksplorasi, tautan, dan embed).
  */
-export function exportRppToExcel(
+function bangunBarisData(
   modulList: ModulAjarData[],
   identity: SchoolIdentity,
   atpList?: AlurTujuanPembelajaranItem[]
-) {
-  const wb = XLSX.utils.book_new();
-
-  const headers = RPP_TEMPLATE_HEADERS;
-
-  const dataRows = modulList.map((m, idx) => {
+): any[][] {
+  return modulList.map((m, idx) => {
     const rpp = m.rppFormat;
     const ident = rpp.perencanaanMendalam.identifikasi;
     const desain = rpp.perencanaanMendalam.desainPembelajaran;
@@ -776,7 +626,7 @@ export function exportRppToExcel(
     if (ident.dimensiProfilLulusan.komunikasi) profilList.push('Komunikasi');
 
     const peranOrtu = kerangka.kemitraanPembelajaran.orangTuaWali.peran.join(' ');
-    const kemitraan = `Mitra DUDI: ${kerangka.kemitraanPembelajaran.mitraIndustri.nama}${peranOrtu ? ` Peran Ortu: ${peranOrtu}` : ''}`;
+    const kemitraan = `Mitra: ${kerangka.kemitraanPembelajaran.mitraIndustri.nama}${peranOrtu ? ` Peran Ortu: ${peranOrtu}` : ''}`;
 
     return [
       idx + 1,
@@ -812,131 +662,5 @@ export function exportRppToExcel(
       lampiran?.lkpd?.embedCode || '',
       lampiran?.embedCodeRubrik || '',
     ];
-  });
-
-  const fullSheet = [
-    [`REKAPITULASI RPP DEEP LEARNING TERINTEGRASI - ${identity.schoolName.toUpperCase()}`],
-    [`Mata Pelajaran: ${identity.mataPelajaran} | Kelas/Fase: ${identity.kelas}/Fase ${identity.fase} | Semester: ${identity.semester}`],
-    ['Format kolom sama dengan Template RPP Terintegrasi, sehingga file ini dapat diunggah kembali.'],
-    [],
-    headers,
-    ...dataRows,
-  ];
-
-  const ws = XLSX.utils.aoa_to_sheet(fullSheet);
-  ws['!cols'] = RPP_TEMPLATE_WIDTHS.map((wch) => ({ wch }));
-  XLSX.utils.book_append_sheet(wb, ws, 'RPP_DeepLearning');
-  const safeSubject = identity.mataPelajaran.replace(/[^a-zA-Z0-9]/g, '_');
-  XLSX.writeFile(wb, `RPP_DeepLearning_${safeSubject}_${identity.schoolName.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`);
-}
-
-/**
- * Unduh template Excel (.xlsx) khusus untuk Tabel Hasil Eksplorasi RPP
- */
-export function downloadTabelEksplorasiTemplate(
-  judul: string = 'Tabel Hasil Eksplorasi Data & Parameter',
-  kolom1: string = 'Parameter / Kondisi Pengamatan',
-  kolom2: string = 'Hasil Analisis & Tindakan Perbaikan',
-  sampleRows: [string, string][] = [
-    ['Pengukuran / Transaksi 1', 'Hasil Analisis & Rekomendasi 1'],
-    ['Pengukuran / Transaksi 2', 'Hasil Analisis & Rekomendasi 2'],
-    ['Pengukuran / Transaksi 3', 'Hasil Analisis & Rekomendasi 3'],
-  ]
-) {
-  const wb = XLSX.utils.book_new();
-  const sheetData = [
-    ['TABEL HASIL EKSPLORASI PENGAMATAN RPP DEEP LEARNING'],
-    [`Judul Tabel: ${judul}`],
-    [],
-    [kolom1, kolom2],
-    ...sampleRows,
-  ];
-  const ws = XLSX.utils.aoa_to_sheet(sheetData);
-  ws['!cols'] = [{ wch: 35 }, { wch: 45 }];
-  XLSX.utils.book_append_sheet(wb, ws, 'Tabel_Eksplorasi');
-  const safeTitle = judul.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30);
-  XLSX.writeFile(wb, `Template_Tabel_Eksplorasi_${safeTitle}.xlsx`);
-}
-
-/**
- * Parse an uploaded Excel/CSV file into Tabel Eksplorasi structure:
- * { judul: string, kolom: [string, string], data: [string, string][] }
- */
-export async function parseTabelEksplorasiFile(file: File): Promise<{
-  judul: string;
-  kolom: [string, string];
-  data: [string, string][];
-}> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const data = e.target?.result;
-        const workbook = XLSX.read(data, { type: 'binary' });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const rawAoA: any[][] = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-        if (!rawAoA || rawAoA.length === 0) {
-          throw new Error('File Excel tabel eksplorasi kosong.');
-        }
-
-        let detectedJudul = 'Tabel Hasil Eksplorasi Pengamatan Murid';
-        let headerRowIndex = -1;
-        let col1 = 'Parameter / Kondisi Pengamatan';
-        let col2 = 'Hasil Analisis & Rekomendasi';
-
-        for (let r = 0; r < Math.min(rawAoA.length, 10); r++) {
-          const row = rawAoA[r];
-          if (!Array.isArray(row)) continue;
-          const firstCell = String(row[0] || '').trim();
-          if (firstCell.toLowerCase().includes('judul') || firstCell.toLowerCase().includes('tabel')) {
-            const split = firstCell.split(':');
-            if (split.length > 1 && split[1].trim()) {
-              detectedJudul = split[1].trim();
-            } else if (firstCell.length > 5) {
-              detectedJudul = firstCell;
-            }
-          }
-          // Detect header row when there are 2 columns filled
-          if (row.length >= 2 && row[0] && row[1]) {
-            const c0 = String(row[0]).trim();
-            const c1 = String(row[1]).trim();
-            if (!c0.toLowerCase().includes('rekapitulasi') && !c0.toLowerCase().includes('tabel hasil eksplorasi pengamatan rpp')) {
-              headerRowIndex = r;
-              col1 = c0;
-              col2 = c1;
-              break;
-            }
-          }
-        }
-
-        const dataRows: [string, string][] = [];
-        const startRow = headerRowIndex !== -1 ? headerRowIndex + 1 : 0;
-        for (let r = startRow; r < rawAoA.length; r++) {
-          const row = rawAoA[r];
-          if (!Array.isArray(row) || row.length === 0) continue;
-          const val1 = String(row[0] !== undefined ? row[0] : '').trim();
-          const val2 = String(row[1] !== undefined ? row[1] : '').trim();
-          if (val1 || val2) {
-            dataRows.push([val1, val2]);
-          }
-        }
-
-        if (dataRows.length === 0) {
-          throw new Error('Tidak ditemukan baris data pada file Excel tabel eksplorasi.');
-        }
-
-        resolve({
-          judul: detectedJudul,
-          kolom: [col1, col2],
-          data: dataRows,
-        });
-      } catch (err: any) {
-        reject(err);
-      }
-    };
-    reader.onerror = (err) => reject(err);
-    reader.readAsBinaryString(file);
   });
 }

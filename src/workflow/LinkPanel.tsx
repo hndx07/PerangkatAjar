@@ -12,7 +12,7 @@ const inputCls =
   'rt-input';
 
 /**
- * Panel keluaran Langkah 2. Guru menempelkan tautan (dan/atau kode embed) slide materi yang sudah
+ * Panel keluaran Langkah 3 (Materi, opsional). Guru menempelkan tautan (dan/atau kode embed) slide materi yang sudah
  * dibuat dari prompt; tombol simpan menuliskannya ke Lampiran 1 (Materi) dan Lampiran 2 (LKPD) RPP unit ini.
  *
  * Komponen ini di-remount (lewat `key`) setiap kali tautan tersimpan berubah, sehingga isian

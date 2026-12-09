@@ -2,6 +2,8 @@ import React from 'react';
 import { X, Check, School, User, Calendar, UploadCloud, Link2, Trash2, ImageOff } from 'lucide-react';
 import { SchoolIdentity } from '../types';
 import { extractLogoSource, fileToLogoDataUrl } from '../utils/logo';
+import { FASE_LABEL, JENJANG_LIST, faseDariKelas, getJenjang, kelasUntuk, type Jenjang } from '../utils/jenjang';
+import { LOGO_SMK_MUH_BAWANG, PRESET_SMK_MUH_BAWANG, terapkanPresetSekolah } from '../utils/presetSekolah';
 
 interface SchoolIdentityModalProps {
   isOpen: boolean;
@@ -12,7 +14,7 @@ interface SchoolIdentityModalProps {
   onClear?: () => void;
 }
 
-type LogoMode = 'bawaan' | 'unggah' | 'url';
+type LogoMode = 'bawaan' | 'preset' | 'unggah' | 'url';
 
 const inputCls = 'w-full px-3 py-2 border-2 border-black rounded-lg text-sm bg-white';
 const smallInputCls = 'w-full px-2.5 py-1.5 border-2 border-black rounded-lg text-xs bg-white';
@@ -115,6 +117,8 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
     setLogoError('');
     if (next === 'bawaan') {
       patchLogo({ logoSumber: 'bawaan', logoSekolah: '', logoKode: '' });
+    } else if (next === 'preset') {
+      patchLogo({ logoSumber: 'preset', logoSekolah: LOGO_SMK_MUH_BAWANG, logoKode: '' });
     } else if (next === 'unggah') {
       patchLogo({ logoSumber: 'unggah', logoSekolah: uploaded, logoKode: '' });
     } else {
@@ -168,8 +172,39 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
     if (mode === 'unggah' && !formData.logoSekolah) {
       result = { ...formData, logoSumber: 'bawaan', logoKode: '' };
     }
+    if (getJenjang(result) !== 'SMK') {
+      // Program/konsentrasi keahlian hanya untuk SMK; jangan ikut tercetak di jenjang lain
+      result = { ...result, programKeahlian: '', konsentrasiKeahlian: '', kategoriMapel: 'umum' };
+    }
     onSave(result);
     onClose();
+  };
+
+  // Isi cepat dengan data bawaan SMK Muhammadiyah Bawang (belum tersimpan sampai tombol Simpan ditekan)
+  const handlePakaiPreset = () => {
+    setFormData((prev) => {
+      const t = terapkanPresetSekolah(prev);
+      const opsi = kelasUntuk('SMK');
+      const kelas = opsi.includes(t.kelas) ? t.kelas : opsi[0];
+      return { ...t, kelas, fase: faseDariKelas(kelas) || t.fase };
+    });
+    setLogoText('');
+    setLogoError('');
+  };
+
+  const jenjang: Jenjang = getJenjang(formData);
+  const kelasPilihan = kelasUntuk(jenjang);
+
+  const handleJenjang = (j: Jenjang) => {
+    setFormData((prev) => {
+      const opsi = kelasUntuk(j);
+      const kelas = opsi.includes(prev.kelas) ? prev.kelas : opsi[0];
+      return { ...prev, jenjang: j, kelas, fase: faseDariKelas(kelas) || prev.fase };
+    });
+  };
+
+  const handleKelas = (k: string) => {
+    setFormData((prev) => ({ ...prev, kelas: k, fase: faseDariKelas(k) || prev.fase }));
   };
 
   const modeBtn = (value: LogoMode, label: string, icon: React.ReactNode) => (
@@ -225,6 +260,28 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Pilihan cepat: data bawaan atau isi manual */}
+          <div className="p-3 bg-white border-2 border-black rounded-xl flex flex-wrap items-center gap-3">
+            <img
+              src={LOGO_SMK_MUH_BAWANG}
+              alt=""
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain shrink-0"
+            />
+            <div className="flex-1 min-w-[12rem] text-[11px] text-neutral-700 leading-snug">
+              <strong className="block text-xs text-neutral-900">Data bawaan: {PRESET_SMK_MUH_BAWANG.schoolName}</strong>
+              Mengisi nama sekolah, wilayah, kop, dan logo sekaligus. Guru dari sekolah lain cukup mengisi kolom di bawah.
+            </div>
+            <button
+              type="button"
+              onClick={handlePakaiPreset}
+              className="neo-btn px-3 py-1.5 bg-amber-300 hover:bg-amber-200 text-black rounded-lg text-xs font-bold"
+            >
+              Pakai data bawaan
+            </button>
+          </div>
+
           {/* Satuan pendidikan */}
           <div className="p-3 bg-amber-50 border-2 border-black rounded-xl space-y-3">
             <Field
@@ -267,6 +324,8 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
                   </span>
                 ) : mode === 'bawaan' ? (
                   'Tanpa logo. Kop surat dan watermark dicetak tanpa gambar.'
+                ) : mode === 'preset' ? (
+                  'Logo SMK Muhammadiyah Bawang (bawaan aplikasi).'
                 ) : mode === 'unggah' ? (
                   'Logo unggahan Anda. Tersimpan di peramban ini (localStorage) dan tidak dikirim ke server.'
                 ) : (
@@ -275,8 +334,9 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {modeBtn('bawaan', 'Tanpa logo', <ImageOff className="w-3.5 h-3.5" />)}
+              {modeBtn('preset', 'Logo SMK Muh. Bawang', <School className="w-3.5 h-3.5" />)}
               {modeBtn('unggah', 'Unggah', <UploadCloud className="w-3.5 h-3.5" />)}
               {modeBtn('url', 'URL / Embed', <Link2 className="w-3.5 h-3.5" />)}
             </div>
@@ -337,35 +397,57 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
                 className="neo-btn px-3 py-1.5 bg-white hover:bg-red-50 text-black rounded-lg text-xs font-bold flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-700" />
-                Hapus & kembali ke logo bawaan
+                Hapus logo (tanpa logo)
               </button>
             )}
           </div>
 
-          {/* Mapel & kelas */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="text-xs font-bold text-neutral-800 block mb-1">Kategori Mata Pelajaran</label>
-              <select
-                value={formData.kategoriMapel || 'kejuruan'}
-                onChange={(e) => set('kategoriMapel', e.target.value as SchoolIdentity['kategoriMapel'])}
-                className={inputCls}
-              >
-                <option value="kejuruan">Kejuruan (Produktif)</option>
-                <option value="umum">Normatif-Adaptif (Mapel Umum)</option>
-              </select>
+          {/* Jenjang */}
+          <div>
+            <label className="text-xs font-bold text-neutral-800 block mb-1">Jenjang Pendidikan</label>
+            <div role="group" aria-label="Jenjang pendidikan" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {JENJANG_LIST.map((j) => (
+                <button
+                  key={j.id}
+                  type="button"
+                  aria-pressed={jenjang === j.id}
+                  onClick={() => handleJenjang(j.id)}
+                  className={`neo-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                    jenjang === j.id ? 'bg-amber-300 text-black' : 'bg-white hover:bg-neutral-100 text-neutral-800'
+                  }`}
+                >
+                  {j.label}
+                </button>
+              ))}
             </div>
-            <Field
-              label="Program Keahlian"
-              value={formData.programKeahlian}
-              onChange={(v) => set('programKeahlian', v)}
-            />
-            <Field
-              label="Konsentrasi Keahlian"
-              value={formData.konsentrasiKeahlian}
-              onChange={(v) => set('konsentrasiKeahlian', v)}
-            />
           </div>
+
+          {/* Khusus SMK: kategori, program, dan konsentrasi keahlian */}
+          {jenjang === 'SMK' && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-bold text-neutral-800 block mb-1">Kategori Mata Pelajaran</label>
+                <select
+                  value={formData.kategoriMapel || 'kejuruan'}
+                  onChange={(e) => set('kategoriMapel', e.target.value as SchoolIdentity['kategoriMapel'])}
+                  className={inputCls}
+                >
+                  <option value="kejuruan">Kejuruan (Produktif)</option>
+                  <option value="umum">Normatif-Adaptif (Mapel Umum)</option>
+                </select>
+              </div>
+              <Field
+                label="Program Keahlian"
+                value={formData.programKeahlian}
+                onChange={(v) => set('programKeahlian', v)}
+              />
+              <Field
+                label="Konsentrasi Keahlian"
+                value={formData.konsentrasiKeahlian}
+                onChange={(v) => set('konsentrasiKeahlian', v)}
+              />
+            </div>
+          )}
 
           <Field
             label="Mata Pelajaran"
@@ -376,18 +458,23 @@ export const SchoolIdentityModal: React.FC<SchoolIdentityModalProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="text-xs font-bold text-neutral-800 block mb-1">Fase</label>
-              <select value={formData.fase} onChange={(e) => set('fase', e.target.value)} className={inputCls}>
-                <option value="E">Fase E (Kelas X)</option>
-                <option value="F">Fase F (Kelas XI/XII)</option>
+              <label className="text-xs font-bold text-neutral-800 block mb-1">Kelas</label>
+              <select value={formData.kelas} onChange={(e) => handleKelas(e.target.value)} className={inputCls}>
+                {kelasPilihan.map((k) => (
+                  <option key={k} value={k}>
+                    Kelas {k}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-neutral-800 block mb-1">Kelas</label>
-              <select value={formData.kelas} onChange={(e) => set('kelas', e.target.value)} className={inputCls}>
-                <option value="X">Kelas X</option>
-                <option value="XI">Kelas XI</option>
-                <option value="XII">Kelas XII</option>
+              <label className="text-xs font-bold text-neutral-800 block mb-1">Fase</label>
+              <select value={formData.fase} onChange={(e) => set('fase', e.target.value)} className={inputCls}>
+                {Object.entries(FASE_LABEL).map(([kode, label]) => (
+                  <option key={kode} value={kode}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
             <div>

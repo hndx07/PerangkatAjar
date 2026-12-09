@@ -62,9 +62,13 @@ export interface ParsedExcelResult {
   detectedClass?: string;
   detectedPhase?: string;
   detectedCategory?: 'kejuruan' | 'umum';
+  detectedSemester?: string;
+  detectedJenjang?: 'SD' | 'SMP' | 'SMA' | 'SMK';
 }
 
 export interface SchoolIdentity {
+  /** Jenjang satuan pendidikan. Kosong pada data lama; lihat getJenjang() di utils/jenjang.ts. */
+  jenjang?: 'SD' | 'SMP' | 'SMA' | 'SMK';
   schoolName: string;
   kabupaten: string;
   provinsi: string;
@@ -81,8 +85,8 @@ export interface SchoolIdentity {
   programKeahlian: string;
   konsentrasiKeahlian: string;
   mataPelajaran: string;
-  fase: string; // 'E' | 'F'
-  kelas: string; // 'X' | 'XI' | 'XII'
+  fase: string; // 'A' sampai 'F'
+  kelas: string; // 'I' sampai 'XII' (angka romawi)
   semester: string; // '1 (Ganjil)' | '2 (Genap)'
   tahunPelajaran: string;
   alokasiWaktuTotal: string;
@@ -99,7 +103,7 @@ export interface SchoolIdentity {
   /** Alamat gambar logo sekolah (URL atau data URI) untuk kop & watermark. Kosong = tanpa logo. */
   logoSekolah?: string;
   /** Asal logo yang dipilih pengguna. */
-  logoSumber?: 'bawaan' | 'unggah' | 'url';
+  logoSumber?: 'bawaan' | 'preset' | 'unggah' | 'url';
   /** Teks URL / kode embed yang diketik pengguna, disimpan agar bisa diedit lagi. */
   logoKode?: string;
 }

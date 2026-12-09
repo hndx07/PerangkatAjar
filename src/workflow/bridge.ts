@@ -5,6 +5,7 @@
  * Semua fungsi di sini murni (tanpa state/React) agar mudah diuji dan dipakai ulang.
  */
 
+import { isSmk } from '../rpp/utils/jenjang';
 import type { PromptFormData } from '../materi/types';
 import { BLANK_FORM_DATA } from '../materi/data/presets';
 import type {
@@ -202,7 +203,7 @@ export function buildPrefill(
   const metode = clean(rppRow?.metodePembelajaran);
   if (metode) prefill.pendekatan = `${metode} dipadukan dengan Deep Learning (Mindful, Meaningful, Joyful)`;
 
-  if (identity.kategoriMapel !== 'umum') {
+  if (isSmk(identity) && identity.kategoriMapel !== 'umum') {
     const bidang = meaningful(identity.konsentrasiKeahlian) || meaningful(identity.programKeahlian);
     if (bidang) prefill.konteksDekatSiswa = `Konteks dunia kerja/industri pada bidang ${bidang}`;
   }

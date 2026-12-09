@@ -97,7 +97,7 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
         <div className="rt-card p-6 text-center space-y-3">
           <h2 className="font-display font-black text-xl">Belum ada unit materi</h2>
           <p className="text-sm text-neutral-700">
-            Unggah Excel CP/RPP atau pilih contoh data di Langkah 1 agar unit materi tersedia.
+            Isi data di Langkah 1 agar unit materi tersedia. Langkah ini opsional dan boleh dilewati.
           </p>
           <button
             type="button"
@@ -153,9 +153,10 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
   return (
     <div className="flex-1 flex flex-col">
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-5">
-        <StepHero langkah="Langkah 2 dari 4 · Materi" judul="Buat prompt slide materi untuk setiap unit">
-          Pilih unit, periksa isian yang sudah terisi otomatis dari ATP, salin prompt ke AI, lalu tempel tautan hasilnya
-          di panel “Hubungkan hasil materi ke RPP”.
+        <StepHero langkah="Langkah 3 dari 4 · Materi (opsional)" judul="Buat prompt slide materi untuk setiap unit">
+          Langkah ini opsional, untuk guru yang ingin bereksperimen memakai blog sebagai media pembelajaran. Pilih unit,
+          salin prompt ke AI, lalu tempel tautan hasilnya di panel “Hubungkan hasil materi ke RPP”. Tanpa langkah ini,
+          RPP tetap lengkap dan bisa dicetak.
         </StepHero>
 
         <BloggerGuide />
@@ -222,11 +223,11 @@ export const MateriStep: React.FC<{ ws: Workspace }> = ({ ws }) => {
       </main>
 
       <StepNav
-        hint="Salin prompt ke AI, terbitkan hasilnya, lalu tempel tautannya di panel tautan. Bersifat opsional; Anda bisa lanjut kapan saja."
-        backLabel="Kembali ke ATP"
-        onBack={() => ws.goToStep('atp')}
-        nextLabel={`Lanjut ke RPP Unit ${activeUnit.nomor}`}
-        onNext={() => ws.openUnit(activeUnit.index, 'rpp')}
+        hint="Opsional: salin prompt ke AI, terbitkan hasilnya, lalu tempel tautannya di panel tautan. Anda bisa lanjut kapan saja."
+        backLabel="Kembali ke RPP"
+        onBack={() => ws.goToStep('rpp')}
+        nextLabel="Lanjut ke Preview & Cetak"
+        onNext={() => ws.goToStep('cetak')}
       />
 
       <AutofillModal

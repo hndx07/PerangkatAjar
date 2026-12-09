@@ -13,6 +13,7 @@ import { RppTableEditorModal } from './rpp/components/RppTableEditorModal';
 import { ExcelGuideAndAiPromptModal } from './rpp/components/ExcelGuideAndAiPromptModal';
 import { AppFooter } from './workflow/AppFooter';
 import { DonasiPage } from './workflow/DonasiPage';
+import { WelcomeModal } from './workflow/WelcomeModal';
 
 /**
  * Perangkat Ajar Terpadu — satu aplikasi dengan alur ATP → Materi → RPP → Cetak.
@@ -34,12 +35,6 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     window.scrollTo({ top: 0 });
   };
-
-  // Identitas masih kosong (pemakaian pertama): buka isian identitas otomatis, sekali saat aplikasi dibuka
-  useEffect(() => {
-    if (!ws.identity.schoolName.trim() && !ws.identity.namaGuru.trim()) ws.setIsIdentityModalOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Tautan langsung /#donasi tetap berfungsi bila alamat berubah saat aplikasi terbuka
   useEffect(() => {
@@ -77,6 +72,21 @@ export default function App() {
 
       <AppFooter onOpenDonasi={bukaDonasi} />
 
+      {/* Pemakaian pertama (aplikasi kosong): pilih isi manual atau data bawaan SMK Muhammadiyah Bawang */}
+      <WelcomeModal
+        isOpen={ws.showWelcome}
+        onManual={() => {
+          ws.dismissWelcome();
+          ws.setIsIdentityModalOpen(true);
+        }}
+        onPreset={() => {
+          ws.handleUsePresetSekolah();
+          ws.dismissWelcome();
+          ws.setIsIdentityModalOpen(true);
+        }}
+        onSkip={ws.dismissWelcome}
+      />
+
       {/* Modal bersama */}
       <SchoolIdentityModal
         isOpen={ws.isIdentityModalOpen}
@@ -86,6 +96,7 @@ export default function App() {
         onClear={ws.handleClearIdentity}
       />
       <GuidelineModal isOpen={ws.isGuidelineModalOpen} onClose={() => ws.setIsGuidelineModalOpen(false)} />
+      {ws.activeModulAjar && (
       <AiRefineModal
         isOpen={ws.isAiRefineModalOpen}
         onClose={() => ws.setIsAiRefineModalOpen(false)}
@@ -93,6 +104,7 @@ export default function App() {
         identity={ws.identity}
         onApplyEnrichment={ws.handleApplyEnrichment}
       />
+      )}
       <RppTableEditorModal
         isOpen={ws.isRppEditorOpen}
         onClose={() => ws.setIsRppEditorOpen(false)}

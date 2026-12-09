@@ -16,7 +16,6 @@ import {
   Info,
 } from 'lucide-react';
 import { SchoolIdentity } from '../types';
-import { downloadAtpExcelTemplate, downloadRppExcelTemplate } from '../utils/excelParser';
 
 interface ExcelGuideAndAiPromptModalProps {
   isOpen: boolean;
@@ -63,7 +62,8 @@ export const ExcelGuideAndAiPromptModal: React.FC<ExcelGuideAndAiPromptModalProp
   const bagian1Rpp = `* Mata pelajaran: [${isi(selectedMapel)}]
 * Topik / materi pokok: [${isi(topikMateri)}]
 * Elemen CP: [ ]
-* Jurusan / konteks murid: [${isi(selectedJurusan)}]
+* Jenjang (SD/MI, SMP/MTs, SMA/MA, SMK/MAK): [ ]
+* Konteks murid / jurusan (bila ada): [${isi(selectedJurusan)}]
 Fase • Kelas • Semester: [${faseKelasSemester}]
 Alokasi waktu: [2 JP; 1 JP = 45 menit]
 Jumlah unit (1 unit = 1 baris RPP): [1]
@@ -73,13 +73,13 @@ CP / ATP resmi (tempel): [${isi(cpAtp)}]
 Dimensi Profil Lulusan: [ ]
 Pendekatan belajar: [${isi(pendekatanBelajar)}]
 Model / metode belajar: [${isi(metodeBelajar)}]
-Kemitraan DUDI & orang tua: [ ]
+Kemitraan (narasumber, komunitas, atau dunia kerja) & orang tua: [ ]
 Tautan materi / LKPD (URL): [ ]
 Catatan khusus / materi sumber: [ ]`;
 
   // Prompt RPP Deep Learning: mengisi Template RPP Terintegrasi (nama kolom sama dengan header template)
   const generatedRppPrompt = `PERAN
-Kamu asisten penyusun perangkat ajar Kurikulum Merdeka (Pembelajaran Mendalam / Deep Learning) untuk guru SMK. Tugasmu: mengisi template Excel RPP yang saya lampirkan sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
+Kamu asisten penyusun perangkat ajar Kurikulum Merdeka (Pembelajaran Mendalam / Deep Learning) untuk guru sesuai jenjang di Bagian 1 (SD/MI, SMP/MTs, SMA/MA, atau SMK/MAK). Tugasmu: mengisi template Excel ATP dan RPP yang saya lampirkan sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
 
 ══════ BAGIAN 1 — ISI BAGIAN INI SAJA ══════
 (Ganti teks di dalam [ ]. Tanda * wajib diisi. Sisanya sudah ada isi bawaan atau boleh kosong.)
@@ -89,8 +89,8 @@ ${bagian1Rpp}
 ══════ BAGIAN 2 — TETAP, JANGAN DIUBAH ══════
 
 A. CARA KERJA
-1. Buka template Excel terlampir. Cari kolom berdasarkan TEKS HEADER di baris 5, bukan huruf kolom.
-2. Jangan ubah baris 1–5, nama sheet, maupun header. Baris 6 adalah contoh: timpa dengan unit 1. Unit berikutnya di baris 7 dst.
+1. Buka template Excel terlampir. Cari kolom berdasarkan TEKS HEADER di baris 10 lembar pertama (ATP_RPP), bukan huruf kolom.
+2. Jangan ubah baris 1–10 (kecuali isi baris keterangan Jenjang, Mata Pelajaran, Kelas, Fase, Semester), nama sheet, maupun header. Mulai isi unit 1 di baris 11, unit berikutnya di baris 12 dst. Lembar "Contoh" hanya rujukan, jangan diubah.
 3. Tulis dalam Bahasa Indonesia, sebut "murid". Alur: Memahami → Mengaplikasi → Merefleksi, dengan suasana Mindful, Meaningful, Joyful.
 4. Semua kolom harus selaras dengan Bagian 1 dan saling nyambung: TP ↔ kegiatan ↔ asesmen.
 
@@ -102,12 +102,12 @@ B. ISI PER KOLOM (header → isi)
 - Tahapan Alur: Tahap 1–3 beserta menitnya (total = alokasi waktu).
 - Lingkup Materi Pokok: topik dan sub-topik.
 - Alokasi Waktu (JP): angka saja. Fase: huruf. Kelas: angka Romawi. Semester: "1 (Ganjil)" atau "2 (Genap)".
-- Lintas Disiplin Ilmu: kaitan dengan program keahlian / mapel lain.
+- Lintas Disiplin Ilmu: kaitan dengan mapel lain (atau program keahlian bila SMK).
 - Kesiapan Murid: minat dan gaya belajar sebagai perkiraan, tanpa persentase karangan.
 - Karakteristik Materi: konseptual / prosedural / aplikatif.
 - Dimensi Profil Lulusan: 3–4 dimensi dari 8 ini: Keimanan dan Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi.
 - Metode & Model: sesuai Bagian 1 (tulis pendekatan belajar lalu metode / model belajar), atau pilih yang paling cocok.
-- Kemitraan Industri & Orang Tua: sesuai Bagian 1. Jangan mengarang nama mitra.
+- Kemitraan & Orang Tua: sesuai Bagian 1, format "Mitra: ... Peran Ortu: ...". Jangan mengarang nama mitra.
 - Lingkungan Belajar: fisik dan virtual.
 - Pemanfaatan Digital: alat yang nyata dan bisa dipakai guru.
 - Sintaks Pendahuluan (Mindful): 4–5 langkah bernomor: salam dan doa, cek kehadiran dan kesiapan, pertanyaan pemantik, tujuan dan alur.
@@ -142,14 +142,15 @@ E. PEMERIKSAAN & SERAH TERIMA
 
   // Prompt ATP: struktur sama dengan prompt RPP, mengisi Template ATP (11 kolom pertama template RPP)
   const generatedAtpPrompt = `PERAN
-Kamu asisten penyusun Alur Tujuan Pembelajaran (ATP) Kurikulum Merdeka untuk guru SMK. Tugasmu: mengisi template Excel ATP yang saya lampirkan sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
+Kamu asisten penyusun Alur Tujuan Pembelajaran (ATP) Kurikulum Merdeka untuk guru sesuai jenjang di Bagian 1 (SD/MI, SMP/MTs, SMA/MA, atau SMK/MAK). Tugasmu: mengisi template Excel ATP dan RPP yang saya lampirkan, hanya 11 kolom pertama sampai lengkap, lalu menyerahkan file .xlsx hasilnya.
 
 ══════ BAGIAN 1 — ISI BAGIAN INI SAJA ══════
 (Ganti teks di dalam [ ]. Tanda * wajib diisi. Sisanya sudah ada isi bawaan atau boleh kosong.)
 
 * Mata pelajaran: [${isi(selectedMapel)}]
 * Elemen CP yang disusun: [semua elemen pada CP resmi, atau tulis elemen tertentu]
-* Jurusan / konteks murid: [${isi(selectedJurusan)}]
+* Jenjang (SD/MI, SMP/MTs, SMA/MA, SMK/MAK): [ ]
+* Konteks murid / jurusan (bila ada): [${isi(selectedJurusan)}]
 Fase • Kelas • Semester: [${faseKelasSemester}]
 Alokasi waktu per unit: [ ]
 Jumlah unit (1 unit = 1 baris ATP): [ ]
@@ -164,8 +165,8 @@ Catatan khusus / materi sumber: [ ]
 ══════ BAGIAN 2 — TETAP, JANGAN DIUBAH ══════
 
 A. CARA KERJA
-1. Buka template Excel terlampir. Cari kolom berdasarkan TEKS HEADER di baris 5, bukan huruf kolom.
-2. Jangan ubah baris 1–5, nama sheet, maupun header. Baris 6 adalah contoh: timpa dengan unit 1. Unit berikutnya di baris 7 dst.
+1. Buka template Excel terlampir. Cari kolom berdasarkan TEKS HEADER di baris 10 lembar pertama (ATP_RPP), bukan huruf kolom.
+2. Jangan ubah baris 1–10 (kecuali isi baris keterangan Jenjang, Mata Pelajaran, Kelas, Fase, Semester), nama sheet, maupun header. Mulai isi unit 1 di baris 11, unit berikutnya di baris 12 dst. Lembar "Contoh" hanya rujukan, jangan diubah.
 3. Tulis dalam Bahasa Indonesia, sebut "murid". Alur: Memahami → Mengaplikasi → Merefleksi.
 4. Semua kolom harus selaras dengan Bagian 1 dan saling nyambung: CP ↔ TP ↔ Tahapan Alur ↔ Lingkup Materi.
 5. Aplikasi membaca tiap nomor pada kolom ATP / TP sebagai satu baris ATP, dan tiap Tahap pada kolom Tahapan Alur dipasangkan dengan TP yang bernomor sama.
@@ -178,7 +179,7 @@ B. ISI PER KOLOM (header → isi)
 - Tahapan Alur: Tahap 1–3 beserta menitnya, sejajar dengan TP bernomor sama (total menit = alokasi waktu). Contoh: "Tahap 1 (30 menit): ... Tahap 2 (60 menit): ... Tahap 3 (30 menit): ...".
 - Lingkup Materi Pokok: topik dan sub-topik konkret yang dipelajari.
 - Alokasi Waktu (JP): angka saja. Fase: huruf. Kelas: angka Romawi. Semester: "1 (Ganjil)" atau "2 (Genap)".
-- Lintas Disiplin Ilmu: kaitan dengan program keahlian / mapel lain.
+- Lintas Disiplin Ilmu: kaitan dengan mapel lain (atau program keahlian bila SMK).
 
 C. ATURAN FORMAT
 - Butir dalam satu sel ditulis bernomor "1. 2. 3." dipisah baris baru, bukan titik koma.
@@ -261,24 +262,9 @@ E. PEMERIKSAAN & SERAH TERIMA
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => downloadAtpExcelTemplate('kejuruan')}
-              className="neo-btn px-2.5 py-1 bg-amber-200 text-black text-xs font-bold rounded-lg border border-black flex items-center gap-1"
-              title="Unduh Template Excel ATP (.xlsx)"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-900" />
-              <span>Template ATP (.xlsx)</span>
-            </button>
-            <button
-              onClick={() => downloadRppExcelTemplate('kejuruan')}
-              className="neo-btn px-2.5 py-1 bg-emerald-300 text-black text-xs font-bold rounded-lg border border-black flex items-center gap-1"
-              title="Unduh Template Excel RPP (.xlsx)"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-950" />
-              <span>Template RPP (.xlsx)</span>
-            </button>
-          </div>
+          <p className="text-[11px] text-neutral-600 max-w-xs">
+            Unduh template di Langkah 1 (satu tombol untuk ATP dan RPP).
+          </p>
         </div>
 
         {/* Modal Body */}
@@ -329,7 +315,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                         <li>Buka tab <strong>"2. Generator Prompt AI"</strong> di atas.</li>
                         <li>Isi data pelajaran Anda (semua opsional), lalu klik <strong>"Salin Prompt AI Ini"</strong>.</li>
                         <li>Buka Gemini (gemini.google.com) atau ChatGPT, tempel prompt tersebut.</li>
-                        <li>Lampirkan <strong>Template ATP (.xlsx)</strong> dari Langkah 1 ke chat AI bersama prompt, lalu AI mengisinya (11 kolom).</li>
+                        <li>Lampirkan <strong>Template Excel</strong> dari Langkah 1 ke chat AI bersama prompt, lalu AI mengisi 11 kolom pertamanya.</li>
                         <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
                         <li>Upload ke aplikasi ini ➔ Dokumen ATP langsung tersusun!</li>
                       </ol>
@@ -376,7 +362,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                       </div>
                       <ol className="list-decimal pl-4 space-y-1 text-[11px] text-neutral-700">
                         <li>Buka tab <strong>"2. Generator Prompt AI"</strong>, pilih sub-tab <strong>"Prompt RPP Deep Learning"</strong>.</li>
-                        <li>Salin prompt, isi Bagian 1 (topik, elemen CP, jumlah unit), lalu tempel ke Gemini / ChatGPT / Claude bersama <strong>Template RPP (.xlsx)</strong>.</li>
+                        <li>Salin prompt, isi Bagian 1 (topik, elemen CP, jumlah unit), lalu tempel ke Gemini / ChatGPT / Claude bersama <strong>Template Excel</strong> dari Langkah 1.</li>
                         <li>AI mengisi template komprehensif 32 kolom (Mindful, Meaningful, Joyful, Tabel Hasil Eksplorasi, Tautan &amp; Embed).</li>
                         <li>Unduh file <strong>.xlsx</strong> hasil AI.</li>
                         <li>Upload ke aplikasi ini ➔ Seluruh unit RPP langsung terdistribusi terpisah dengan Lembar Pengesahan dan Lampiran siap cetak!</li>
@@ -565,7 +551,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                   <div className="space-y-1">
                     <strong className="block font-bold">Cara Memasukkan Hasil Jawaban AI ke Microsoft Excel / Google Sheets:</strong>
                     <ol className="list-decimal pl-4 space-y-0.5 text-[11px] text-neutral-700">
-                      <li>Unduh <strong>Template ATP</strong> atau <strong>Template RPP</strong> dari panel "Sumber data ATP" di Langkah 1.</li>
+                      <li>Unduh <strong>Template Excel</strong> (satu template untuk ATP dan RPP) dari panel "Data ATP dan RPP" di Langkah 1.</li>
                       <li>Buka <strong>Gemini</strong> (atau ChatGPT / Claude), tempel prompt di atas, lalu <strong>lampirkan file template</strong>. Jika Anda punya teks CP sendiri, tempel di Bagian 1.</li>
                       <li>Isi bagian bertanda <strong>[ ]</strong> di Bagian 1 sebelum mengirim.</li>
                       <li>Unduh file <strong>.xlsx</strong> hasil AI. Sel berwarna <strong>kuning</strong> perlu Anda isi manual.</li>
@@ -703,7 +689,7 @@ E. PEMERIKSAAN & SERAH TERIMA
                       <tr>
                         <td className="p-2 border-r border-neutral-300 text-center font-bold">15-18</td>
                         <td className="p-2 border-r border-neutral-300 font-mono font-bold">Metode &amp; Model, Kemitraan Industri &amp; Orang Tua, Lingkungan Belajar, Pemanfaatan Digital</td>
-                        <td className="p-2">Model (PBL / PjBL); Kemitraan: <code>Mitra DUDI: ... Peran Ortu: ...</code> (tanpa nama karangan); Lingkungan: <code>Ruang Fisik: ... Ruang Virtual: ...</code>; Digital: alat yang nyata</td>
+                        <td className="p-2">Model (PBL / PjBL); Kemitraan: <code>Mitra: ... Peran Ortu: ...</code> (tanpa nama karangan); Lingkungan: <code>Ruang Fisik: ... Ruang Virtual: ...</code>; Digital: alat yang nyata</td>
                       </tr>
                       <tr className="bg-amber-50">
                         <td className="p-2 border-r border-neutral-300 text-center font-bold">19-22</td>
